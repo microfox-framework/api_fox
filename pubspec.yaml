@@ -93,3 +93,16 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+  fonts:
+    - family: smooch
+      fonts:
+        - asset: assets/fonts/SmoochSans.ttf
+    - family: cairo
+      fonts:
+        - asset: assets/fonts/Cairo.ttf
+    - family: IBMPlexMono
+      fonts:
+        - asset: assets/fonts/IBMPlexMono-Regular.ttf
+    - family: Audiowide
+      fonts:
+        - asset: assets/fonts/Audiowide-Regular.ttf

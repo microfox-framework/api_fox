@@ -50,7 +50,7 @@ class _SideMenuState extends State<SideMenu> {
                             style: TextStyle(
                               fontSize: 40,
                               fontWeight: FontWeight.bold,
-                              fontFamily: 'NotoSans',
+                              fontFamily: 'Audiowide',
                             ),
                           ),
                           Text(
