@@ -1,6 +1,6 @@
 import 'package:api_fox/component/key_value.dart';
 import 'package:api_fox/controller/openapi_controller.dart';
-import 'package:api_fox/controller/openapi_controller.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:get_x_master/get_x_master.dart';
 
 class InfoContent extends StatefulWidget {
@@ -15,6 +15,7 @@ class _InfoContentState extends State<InfoContent> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.all(56.0),
       child: Obx(
@@ -48,24 +49,51 @@ class _InfoContentState extends State<InfoContent> {
               SizedBox(height: 8),
               KeyValue(k: 'License', v: info.licence['url'] ?? ''),
               SizedBox(height: 8),
-              KeyValue(k: 'Term Of Service', v: info.termsOfService ?? ''),
+              KeyValue(k: 'Term Of Service', v: info.termsOfService),
               SizedBox(height: 8),
-              // Expanded(
-              //   child: MarkdownWidget(
-              //     data: info.description,
-              //     config: MarkdownConfig(
-              //       configs: [
-              //         PConfig(
-              //           textStyle: TextStyle(
-              //             fontSize: 14,
-              //             color: Colors.grey,
-              //             fontFamily: 'Roboto',
-              //           ),
-              //         ),
-              //       ],
-              //     ),
-              //   ),
-              // ),
+              Expanded(
+                child: Markdown(
+                  data: info.description,
+                  styleSheetTheme: MarkdownStyleSheetBaseTheme.platform,
+                  styleSheet: MarkdownStyleSheet(
+                    p: theme.textTheme.bodyMedium,
+                    h1: theme.textTheme.headlineMedium,
+                    h2: theme.textTheme.headlineSmall,
+                    h3: theme.textTheme.titleLarge,
+                    h4: theme.textTheme.titleMedium,
+                    h5: theme.textTheme.titleSmall,
+                    h6: theme.textTheme.labelLarge,
+                    strong: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                    em: theme.textTheme.bodyMedium?.copyWith(
+                      fontStyle: FontStyle.italic,
+                    ),
+                    code: theme.textTheme.bodyMedium?.copyWith(
+                      fontFamily: 'monospace',
+                      backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                    ),
+                    blockquote: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    blockquotePadding: const EdgeInsets.all(12),
+                    blockquoteDecoration: BoxDecoration(
+                      color: theme.colorScheme.surfaceContainer,
+                      border: Border(
+                        left: BorderSide(
+                          color: theme.colorScheme.primary,
+                          width: 3,
+                        ),
+                      ),
+                    ),
+                    a: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.primary,
+                      decoration: TextDecoration.underline,
+                    ),
+                    listBullet: theme.textTheme.bodyMedium,
+                  ),
+                ),
+              ),
             ],
           );
         },

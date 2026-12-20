@@ -15,7 +15,7 @@ class OpenApiController extends GetXController {
 
   void fetchSwaggerJson() async {
     final response = await http.get(
-      Uri.parse('http://localhost:8080/api/v3/openapi.json'),
+      Uri.parse('http://localhost:9090/api/v3/openapi.json'),
     );
 
     if (response.statusCode == 200) {

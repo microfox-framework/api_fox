@@ -1,6 +1,7 @@
 import 'package:api_fox/component/method.dart';
 import 'package:api_fox/controller/openapi_controller.dart';
 import 'package:get_x_master/get_x_master.dart';
+import 'package:lucide_flutter/lucide_flutter.dart';
 
 class SideMenu extends StatefulWidget {
   const SideMenu({super.key});
@@ -76,15 +77,13 @@ class _SideMenuState extends State<SideMenu> {
                 swaggerController.selectedEndpoint.value = null;
               },
               shape: Border(
-                left: isSelected(-1)
-                    ? BorderSide(color: Colors.white, width: 5)
-                    : BorderSide(),
+                left: isSelected(-1) ? BorderSide(color: Colors.white, width: 5) : BorderSide(),
               ),
+              leading: Icon(LucideIcons.book),
               title: Text(
                 swaggerController.apiInfo.value!.title!,
                 style: TextStyle(
                   color: isSelected(-1) ? Colors.white : Colors.grey,
-                  fontSize: 18,
                   fontFamily: 'cairo',
                 ),
               ),
@@ -110,7 +109,7 @@ class _SideMenuState extends State<SideMenu> {
                         )
                       : BorderSide(),
                 ),
-                trailing: Method(
+                leading: Method(
                   method: swaggerController.endpoints[index].method,
                   selected: isSelected(index),
                 ),

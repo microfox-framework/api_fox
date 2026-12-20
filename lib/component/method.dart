@@ -9,8 +9,8 @@ class Method extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 65,
-      height: 25,
+      width: 55,
+      height: 20,
       color: getColor(method),
       child: Center(
         child: Text(
