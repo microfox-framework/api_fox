@@ -1,5 +1,5 @@
 import 'package:api_fox/component/side_menu.dart';
-import 'package:api_fox/controller/swagger_controller.dart';
+import 'package:api_fox/controller/openapi_controller.dart';
 import 'package:api_fox/page/content/api_content.dart';
 import 'package:api_fox/page/content/info_content.dart';
 import 'package:get_x_master/get_x_master.dart';
@@ -12,7 +12,7 @@ class ApiPage extends StatefulWidget {
 }
 
 class _ApiPageState extends State<ApiPage> {
-  final swaggerController = Get.find<SwaggerController>();
+  final swaggerController = Get.find<OpenApiController>();
 
   @override
   void initState() {

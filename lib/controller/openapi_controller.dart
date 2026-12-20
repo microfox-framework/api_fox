@@ -8,7 +8,7 @@ import 'package:api_fox/model/request_body.dart';
 import 'package:get_x_master/get_x_master.dart';
 import 'package:http/http.dart' as http;
 
-class SwaggerController extends GetXController {
+class OpenApiController extends GetXController {
   var endpoints = <Endpoint>[].obs;
   var apiInfo = Rxn<ApiInfo>();
   var selectedEndpoint = Rxn<Endpoint>();

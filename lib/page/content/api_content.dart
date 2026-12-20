@@ -1,4 +1,4 @@
-import 'package:api_fox/controller/swagger_controller.dart';
+import 'package:api_fox/controller/openapi_controller.dart';
 import 'package:get_x_master/get_x_master.dart';
 
 class ApiContent extends StatefulWidget {
@@ -9,7 +9,7 @@ class ApiContent extends StatefulWidget {
 }
 
 class _ApiContentState extends State<ApiContent> {
-  final swaggerController = Get.find<SwaggerController>();
+  final swaggerController = Get.find<OpenApiController>();
 
   @override
   Widget build(BuildContext context) {

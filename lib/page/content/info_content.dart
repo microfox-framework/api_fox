@@ -1,5 +1,6 @@
 import 'package:api_fox/component/key_value.dart';
-import 'package:api_fox/controller/swagger_controller.dart';
+import 'package:api_fox/controller/openapi_controller.dart';
+import 'package:api_fox/controller/openapi_controller.dart';
 import 'package:get_x_master/get_x_master.dart';
 
 class InfoContent extends StatefulWidget {
@@ -10,7 +11,7 @@ class InfoContent extends StatefulWidget {
 }
 
 class _InfoContentState extends State<InfoContent> {
-  final swaggerController = Get.find<SwaggerController>();
+  final swaggerController = Get.find<OpenApiController>();
 
   @override
   Widget build(BuildContext context) {

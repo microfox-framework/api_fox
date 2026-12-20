@@ -1,5 +1,5 @@
 import 'package:api_fox/component/method.dart';
-import 'package:api_fox/controller/swagger_controller.dart';
+import 'package:api_fox/controller/openapi_controller.dart';
 import 'package:get_x_master/get_x_master.dart';
 
 class SideMenu extends StatefulWidget {
@@ -10,7 +10,7 @@ class SideMenu extends StatefulWidget {
 }
 
 class _SideMenuState extends State<SideMenu> {
-  final swaggerController = Get.find<SwaggerController>();
+  final swaggerController = Get.find<OpenApiController>();
   bool onHover = false;
   int hoverIndex = -1;
   int selectedIndex = -1;
