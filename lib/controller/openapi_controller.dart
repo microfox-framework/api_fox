@@ -14,6 +14,7 @@ class OpenApiController extends GetXController {
   var tags = <TagInfo>[].obs;
   var apiInfo = Rxn<ApiInfo>();
   var selectedEndpoint = Rxn<Endpoint>();
+  var selectedTag = Rxn<TagInfo>();
 
   void fetchSwaggerJson() async {
     final response = await http.get(
@@ -38,7 +39,6 @@ class OpenApiController extends GetXController {
 
   void extractTagInfo(Map<String, dynamic> map) {
     developer.log('Extract tag info');
-    // var list = map['tags'] as List<Map<String, dynamic>>;
     var list = List.from(map['tags']);
     for (var t in list) {
       var tag = TagInfo.fromMap(t);

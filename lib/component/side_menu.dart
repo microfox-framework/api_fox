@@ -1,5 +1,7 @@
 import 'package:api_fox/component/method.dart';
 import 'package:api_fox/controller/openapi_controller.dart';
+import 'package:api_fox/model/tag_info.dart';
+import 'package:api_fox/utils.dart';
 import 'package:get_x_master/get_x_master.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 
@@ -11,11 +13,10 @@ class SideMenu extends StatefulWidget {
 }
 
 class _SideMenuState extends State<SideMenu> {
-  final swaggerController = Get.find<OpenApiController>();
+  final openApiController = Get.find<OpenApiController>();
   bool onHover = false;
   int hoverIndex = -1;
   int selectedIndex = -1;
-  String? expandedTag;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +24,7 @@ class _SideMenuState extends State<SideMenu> {
       width: 340,
       shape: LinearBorder(),
       child: Obx(() {
-        if (swaggerController.endpoints.isEmpty) {
+        if (openApiController.endpoints.isEmpty) {
           return const Center(child: CircularProgressIndicator());
         }
 
@@ -69,68 +70,98 @@ class _SideMenuState extends State<SideMenu> {
               ),
             ),
             ListTile(
-              selected: isSelected(-1),
+              selected: isSelected(-1, null),
               focusColor: Colors.white24,
               selectedTileColor: Colors.white10,
               onTap: () {
                 setState(() => selectedIndex = -1);
-                swaggerController.selectedEndpoint.value = null;
+                openApiController.selectedEndpoint.value = null;
               },
               shape: Border(
-                left: isSelected(-1)
+                left: isSelected(-1, null)
                     ? BorderSide(color: Colors.white, width: 5)
                     : BorderSide(),
               ),
               leading: Icon(LucideIcons.book),
               title: Text(
-                swaggerController.apiInfo.value!.title,
+                openApiController.apiInfo.value!.title,
                 style: TextStyle(
-                  color: isSelected(-1) ? Colors.white : Colors.grey,
+                  color: isSelected(-1, null) ? Colors.white : Colors.grey,
                   fontFamily: 'cairo',
                 ),
               ),
             ),
             Divider(),
-            ...List.generate(swaggerController.endpoints.length, (index) {
-              final ep = swaggerController.endpoints[index];
-              return ListTile(
-                selected: isSelected(index),
-                focusColor: Colors.white24,
-                selectedTileColor: Colors.white10,
-                onTap: () {
-                  setState(() => selectedIndex = index);
-                  swaggerController.selectedEndpoint.value = ep;
-                },
-                shape: Border(
-                  left: isSelected(index)
-                      ? BorderSide(
-                          color: getColor(
-                            swaggerController.endpoints[index].method,
+            ...List.generate(
+              openApiController.tags.length,
+              (index) {
+                var tag = openApiController.tags[index];
+                return ExpansionTile(
+                  title: Text(tag.name),
+                  children: [
+                    ...List.generate(
+                      openApiController.endpoints
+                          .where(
+                            (item) => item.tags.any(
+                              (i) => i.equalIgnoreCase(tag.name),
+                            ),
+                          )
+                          .length,
+                      (index) {
+                        final ep = openApiController.endpoints
+                            .where(
+                              (item) => item.tags.any(
+                                (i) => i.equalIgnoreCase(tag.name),
+                              ),
+                            )
+                            .toList()[index];
+                        return ListTile(
+                          selected: isSelected(index, tag),
+                          focusColor: Colors.white24,
+                          selectedTileColor: Colors.white10,
+                          onTap: () {
+                            setState(() => selectedIndex = index);
+                            openApiController.selectedEndpoint.value = ep;
+                            openApiController.selectedTag.value = tag;
+                          },
+                          shape: Border(
+                            left: isSelected(index, tag)
+                                ? BorderSide(
+                                    color: getColor(
+                                      ep.method,
+                                    ),
+                                    width: 5,
+                                  )
+                                : BorderSide(),
                           ),
-                          width: 5,
-                        )
-                      : BorderSide(),
-                ),
-                leading: Method(
-                  method: swaggerController.endpoints[index].method,
-                  selected: isSelected(index),
-                ),
-                title: Text(
-                  ep.path,
-                  style: TextStyle(
-                    color: isSelected(index) ? Colors.white : Colors.grey,
-                    fontSize: 12,
-                    fontFamily: 'IBMPlexMono',
-                    fontWeight: FontWeight.w100,
-                  ),
-                ),
-              );
-            }),
+                          leading: Method(
+                            method: ep.method,
+                            selected: isSelected(index, tag),
+                          ),
+                          title: Text(
+                            ep.path,
+                            style: TextStyle(
+                              color: isSelected(index, tag)
+                                  ? Colors.white
+                                  : Colors.grey,
+                              fontSize: 12,
+                              fontFamily: 'IBMPlexMono',
+                              fontWeight: FontWeight.w100,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                );
+              },
+            ),
           ],
         );
       }),
     );
   }
 
-  bool isSelected(int index) => selectedIndex == index;
+  bool isSelected(int index, TagInfo? tag) =>
+      selectedIndex == index && openApiController.selectedTag.value == tag;
 }

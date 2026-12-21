@@ -10,11 +10,11 @@ class ApiContent extends StatefulWidget {
 }
 
 class _ApiContentState extends State<ApiContent> {
-  final swaggerController = Get.find<OpenApiController>();
+  final openApiController = Get.find<OpenApiController>();
 
   @override
   Widget build(BuildContext context) {
-    var endpoint = swaggerController.selectedEndpoint.value!;
+    var endpoint = openApiController.selectedEndpoint.value!;
     return Padding(
       padding: const EdgeInsets.all(64.0),
       child: Column(
@@ -36,7 +36,7 @@ class _ApiContentState extends State<ApiContent> {
             ),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: Text(endpoint.tags.first),
+              child: Text(openApiController.selectedTag.value!.description),
             ),
           ),
           Text(
