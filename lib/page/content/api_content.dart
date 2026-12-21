@@ -24,7 +24,7 @@ class _ApiContentState extends State<ApiContent> {
         children: [
           Text(
             endpoint.tags.first.toUpperCase(),
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
+            style: TextStyle(fontSize: 18,fontFamily: 'Roboto',fontWeight: FontWeight.w700),
           ),
           Container(
             padding: EdgeInsets.all(12),
@@ -41,7 +41,7 @@ class _ApiContentState extends State<ApiContent> {
           ),
           Text(
             endpoint.summary,
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
+            style: TextStyle(fontSize: 18,fontFamily: 'Roboto',fontWeight: FontWeight.w700),
           ),
           Row(
             spacing: 12,
