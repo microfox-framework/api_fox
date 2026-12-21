@@ -73,6 +73,8 @@ class _SideMenuState extends State<SideMenu> {
               selected: isSelected(-1, null),
               focusColor: Colors.white24,
               selectedTileColor: Colors.white10,
+              dense: true,
+              enableFeedback: false,
               onTap: () {
                 setState(() => selectedIndex = -1);
                 openApiController.selectedEndpoint.value = null;
@@ -162,6 +164,12 @@ class _SideMenuState extends State<SideMenu> {
     );
   }
 
-  bool isSelected(int index, TagInfo? tag) =>
-      selectedIndex == index && openApiController.selectedTag.value == tag;
+  bool isSelected(int index, TagInfo? tag) {
+    if (tag == null && selectedIndex == index) {
+      return true;
+    } else {
+      return selectedIndex == index &&
+          openApiController.selectedTag.value == tag;
+    }
+  }
 }
