@@ -77,11 +77,13 @@ class _SideMenuState extends State<SideMenu> {
                 swaggerController.selectedEndpoint.value = null;
               },
               shape: Border(
-                left: isSelected(-1) ? BorderSide(color: Colors.white, width: 5) : BorderSide(),
+                left: isSelected(-1)
+                    ? BorderSide(color: Colors.white, width: 5)
+                    : BorderSide(),
               ),
               leading: Icon(LucideIcons.book),
               title: Text(
-                swaggerController.apiInfo.value!.title!,
+                swaggerController.apiInfo.value!.title,
                 style: TextStyle(
                   color: isSelected(-1) ? Colors.white : Colors.grey,
                   fontFamily: 'cairo',

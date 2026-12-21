@@ -5,11 +5,13 @@ import 'package:api_fox/model/api_info.dart';
 import 'package:api_fox/model/endpoint.dart';
 import 'package:api_fox/model/parameter.dart';
 import 'package:api_fox/model/request_body.dart';
+import 'package:api_fox/model/tag_info.dart';
 import 'package:get_x_master/get_x_master.dart';
 import 'package:http/http.dart' as http;
 
 class OpenApiController extends GetXController {
   var endpoints = <Endpoint>[].obs;
+  var tags = <TagInfo>[].obs;
   var apiInfo = Rxn<ApiInfo>();
   var selectedEndpoint = Rxn<Endpoint>();
 
@@ -21,6 +23,7 @@ class OpenApiController extends GetXController {
     if (response.statusCode == 200) {
       var map = jsonDecode(response.body) as Map<String, dynamic>;
       extractEndpoints(map);
+      extractTagInfo(map);
       extractApiInfo(map);
     } else {
       throw Exception('Failed to load posts');
@@ -32,6 +35,17 @@ class OpenApiController extends GetXController {
     var infos = map['info'] as Map<String, dynamic>;
     apiInfo.value = ApiInfo.fromJson(infos);
   }
+
+  void extractTagInfo(Map<String, dynamic> map) {
+    developer.log('Extract tag info');
+    // var list = map['tags'] as List<Map<String, dynamic>>;
+    var list = List.from(map['tags']);
+    for (var t in list) {
+      var tag = TagInfo.fromMap(t);
+      tags.add(tag);
+    }
+  }
+
 
   void extractEndpoints(Map<String, dynamic> map) {
     developer.log('Extract api endpoints');
