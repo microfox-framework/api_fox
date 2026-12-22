@@ -15,7 +15,8 @@ class ApiContent extends StatefulWidget {
 class _ApiContentState extends State<ApiContent> {
   final openApiController = Get.find<OpenApiController>();
 
-  int _tabIndex = 0;
+  int _reqTabIndex = 0;
+  int _respTabIndex = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -108,12 +109,12 @@ class _ApiContentState extends State<ApiContent> {
               ),
             ],
           ),
-          tabs(endpoint),
+          requestTabs(endpoint),
           Column(
             spacing: 8,
             children: endpoint.parameters
                 .where((item) {
-                  switch (_tabIndex) {
+                  switch (_reqTabIndex) {
                     case 0:
                       return item.location == ParameterLocation.path;
                     case 1:
@@ -127,27 +128,43 @@ class _ApiContentState extends State<ApiContent> {
                 .map((item) => ParameterField(parameter: item))
                 .toList(),
           ),
+          Divider(color: Colors.white30),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            spacing: 4,
+            children: [
+              Text('Status : ',style: TextStyle(fontSize: 12,color: Colors.grey)),
+              Text('200 OK',style: TextStyle(fontSize: 12,color: Colors.orangeAccent)),
+              SizedBox(width: 12),
+              Text('Time : ',style: TextStyle(fontSize: 12,color: Colors.grey)),
+              Text('2311 ms',style: TextStyle(fontSize: 12,color: Colors.orangeAccent)),
+              SizedBox(width: 12),
+              Text('Size : ',style: TextStyle(fontSize: 12,color: Colors.grey)),
+              Text('1.45 KB',style: TextStyle(fontSize: 12,color: Colors.orangeAccent)),
+            ],
+          ),
+          responseTabs(endpoint),
         ],
       ),
     );
   }
 
-  Widget tabs(Endpoint endpoint) {
+  Widget requestTabs(Endpoint endpoint) {
     return Row(
       spacing: 8,
       children: [
         if (containPathParam(endpoint))
           InkWell(
             mouseCursor: SystemMouseCursors.click,
-            onTap: () => setState(() => _tabIndex = 0),
+            onTap: () => setState(() => _reqTabIndex = 0),
             child: Container(
               width: 130,
               padding: EdgeInsets.all(4),
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
-                    color: _tabIndex == 0 ? Colors.blue : Colors.white30,
-                    width: _tabIndex == 0 ? 3 : 1,
+                    color: _reqTabIndex == 0 ? Colors.blue : Colors.white30,
+                    width: _reqTabIndex == 0 ? 3 : 1,
                   ),
                 ),
               ),
@@ -155,7 +172,7 @@ class _ApiContentState extends State<ApiContent> {
                 child: Text(
                   'Path Parameters',
                   style: TextStyle(
-                    color: _tabIndex == 0 ? Colors.white : Colors.white30,
+                    color: _reqTabIndex == 0 ? Colors.white : Colors.white30,
                   ),
                 ),
               ),
@@ -164,15 +181,15 @@ class _ApiContentState extends State<ApiContent> {
         if (containQueryParam(endpoint))
           InkWell(
             mouseCursor: SystemMouseCursors.click,
-            onTap: () => setState(() => _tabIndex = 1),
+            onTap: () => setState(() => _reqTabIndex = 1),
             child: Container(
               width: 130,
               padding: EdgeInsets.all(4),
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
-                    color: _tabIndex == 1 ? Colors.blue : Colors.white30,
-                    width: _tabIndex == 1 ? 3 : 1,
+                    color: _reqTabIndex == 1 ? Colors.blue : Colors.white30,
+                    width: _reqTabIndex == 1 ? 3 : 1,
                   ),
                 ),
               ),
@@ -180,7 +197,7 @@ class _ApiContentState extends State<ApiContent> {
                 child: Text(
                   'Query Parameters',
                   style: TextStyle(
-                    color: _tabIndex == 1 ? Colors.white : Colors.white30,
+                    color: _reqTabIndex == 1 ? Colors.white : Colors.white30,
                   ),
                 ),
               ),
@@ -189,15 +206,15 @@ class _ApiContentState extends State<ApiContent> {
         if (containHeaderParam(endpoint))
           InkWell(
             mouseCursor: SystemMouseCursors.click,
-            onTap: () => setState(() => _tabIndex = 2),
+            onTap: () => setState(() => _reqTabIndex = 2),
             child: Container(
               width: 130,
               padding: EdgeInsets.all(4),
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
-                    color: _tabIndex == 2 ? Colors.blue : Colors.white30,
-                    width: _tabIndex == 2 ? 3 : 1,
+                    color: _reqTabIndex == 2 ? Colors.blue : Colors.white30,
+                    width: _reqTabIndex == 2 ? 3 : 1,
                   ),
                 ),
               ),
@@ -205,7 +222,7 @@ class _ApiContentState extends State<ApiContent> {
                 child: Text(
                   'Headers',
                   style: TextStyle(
-                    color: _tabIndex == 2 ? Colors.white : Colors.white30,
+                    color: _reqTabIndex == 2 ? Colors.white : Colors.white30,
                   ),
                 ),
               ),
@@ -214,23 +231,23 @@ class _ApiContentState extends State<ApiContent> {
         if (containBody(endpoint))
           InkWell(
             mouseCursor: SystemMouseCursors.click,
-            onTap: () => setState(() => _tabIndex = 3),
+            onTap: () => setState(() => _reqTabIndex = 3),
             child: Container(
               width: 130,
               padding: EdgeInsets.all(4),
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
-                    color: _tabIndex == 3 ? Colors.blue : Colors.white30,
-                    width: _tabIndex == 3 ? 3 : 1,
+                    color: _reqTabIndex == 3 ? Colors.blue : Colors.white30,
+                    width: _reqTabIndex == 3 ? 3 : 1,
                   ),
                 ),
               ),
               child: Center(
                 child: Text(
-                  'Body',
+                  'Request Body',
                   style: TextStyle(
-                    color: _tabIndex == 3 ? Colors.white : Colors.white30,
+                    color: _reqTabIndex == 3 ? Colors.white : Colors.white30,
                   ),
                 ),
               ),
@@ -239,15 +256,15 @@ class _ApiContentState extends State<ApiContent> {
         if (containSecurity(endpoint))
           InkWell(
             mouseCursor: SystemMouseCursors.click,
-            onTap: () => setState(() => _tabIndex = 4),
+            onTap: () => setState(() => _reqTabIndex = 4),
             child: Container(
               width: 130,
               padding: EdgeInsets.all(4),
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
-                    color: _tabIndex == 4 ? Colors.blue : Colors.white30,
-                    width: _tabIndex == 4 ? 3 : 1,
+                    color: _reqTabIndex == 4 ? Colors.blue : Colors.white30,
+                    width: _reqTabIndex == 4 ? 3 : 1,
                   ),
                 ),
               ),
@@ -255,12 +272,68 @@ class _ApiContentState extends State<ApiContent> {
                 child: Text(
                   'Authorization',
                   style: TextStyle(
-                    color: _tabIndex == 4 ? Colors.white : Colors.white30,
+                    color: _reqTabIndex == 4 ? Colors.white : Colors.white30,
                   ),
                 ),
               ),
             ),
           ),
+      ],
+    );
+  }
+
+  Widget responseTabs(Endpoint endpoint) {
+    return Row(
+      spacing: 8,
+      children: [
+        InkWell(
+          mouseCursor: SystemMouseCursors.click,
+          onTap: () => setState(() => _respTabIndex = 0),
+          child: Container(
+            width: 130,
+            padding: EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: _respTabIndex == 0 ? Colors.blue : Colors.white30,
+                  width: _respTabIndex == 0 ? 3 : 1,
+                ),
+              ),
+            ),
+            child: Center(
+              child: Text(
+                'Response Body',
+                style: TextStyle(
+                  color: _respTabIndex == 0 ? Colors.white : Colors.white30,
+                ),
+              ),
+            ),
+          ),
+        ),
+        InkWell(
+          mouseCursor: SystemMouseCursors.click,
+          onTap: () => setState(() => _respTabIndex = 1),
+          child: Container(
+            width: 130,
+            padding: EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: _respTabIndex == 1 ? Colors.blue : Colors.white30,
+                  width: _respTabIndex == 1 ? 3 : 1,
+                ),
+              ),
+            ),
+            child: Center(
+              child: Text(
+                'Header',
+                style: TextStyle(
+                  color: _respTabIndex == 1 ? Colors.white : Colors.white30,
+                ),
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -298,8 +371,8 @@ class _ApiContentState extends State<ApiContent> {
       if (containSecurity(endpoint)) 4,
     ];
 
-    if (!availableTabs.contains(_tabIndex)) {
-      _tabIndex = availableTabs.first;
+    if (!availableTabs.contains(_reqTabIndex)) {
+      _reqTabIndex = availableTabs.first;
     }
   }
 }
