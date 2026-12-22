@@ -21,6 +21,10 @@ class MyApp extends StatelessWidget {
       title: 'ApiFox',
       locale: const Locale('en', 'US'),
       supportedLocales: const [Locale('en', 'US'), Locale('fa', 'IR')],
+      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+        DefaultWidgetsLocalizations.delegate,
+        DefaultMaterialLocalizations.delegate,
+      ],
       showSemanticsDebugger: false,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(colorScheme: ColorScheme.dark(), useMaterial3: false),

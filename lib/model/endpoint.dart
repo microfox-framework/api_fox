@@ -10,6 +10,7 @@ class Endpoint {
   final String description;
   final List<Parameter> parameters;
   final RequestBody? requestBody;
+  final bool security;
 
   Endpoint({
     required this.tags,
@@ -20,5 +21,6 @@ class Endpoint {
     required this.description,
     required this.parameters,
     this.requestBody,
+    required this.security,
   });
 }

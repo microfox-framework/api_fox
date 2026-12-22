@@ -16,71 +16,71 @@ class _DashboardState extends State<Dashboard> {
 
   @override
   void initState() {
-    var s1 = ServiceInformation("ثنا", "سامانه احراز هویت", null, true);
+    var s1 = ServiceInformation('ثنا', 'سامانه احراز هویت', null, true);
     var s2 = ServiceInformation(
-      "سیاح",
-      "سامانه یکپارچه احراز مشتریان",
+      'سیاح',
+      'سامانه یکپارچه احراز مشتریان',
       null,
       true,
     );
     var s3 = ServiceInformation(
-      "سمات",
-      "سامانه متمرکز الکترونیکی اوراق بهادار",
+      'سمات',
+      'سامانه متمرکز الکترونیکی اوراق بهادار',
       null,
       true,
     );
-    var s4 = ServiceInformation("صورت حساب", "سامانه صورتحساب", null, true);
+    var s4 = ServiceInformation('صورت حساب', 'سامانه صورتحساب', null, true);
     var s5 = ServiceInformation(
-      "تقسیمات کشوری",
-      "سامانه تقسیمات کشوری",
+      'تقسیمات کشوری',
+      'سامانه تقسیمات کشوری',
       null,
       true,
     );
     var s6 = ServiceInformation(
-      "تقسیمات کشوری",
-      "سامانه تقسیمات کشوری",
+      'تقسیمات کشوری',
+      'سامانه تقسیمات کشوری',
       null,
       true,
     );
     var s7 = ServiceInformation(
-      "تقسیمات کشوری",
-      "سامانه تقسیمات کشوری",
+      'تقسیمات کشوری',
+      'سامانه تقسیمات کشوری',
       null,
       true,
     );
     var s8 = ServiceInformation(
-      "تقسیمات کشوری",
-      "سامانه تقسیمات کشوری",
+      'تقسیمات کشوری',
+      'سامانه تقسیمات کشوری',
       null,
       true,
     );
     var s9 = ServiceInformation(
-      "تقسیمات کشوری",
-      "سامانه تقسیمات کشوری",
+      'تقسیمات کشوری',
+      'سامانه تقسیمات کشوری',
       null,
       true,
     );
     var s10 = ServiceInformation(
-      "تقسیمات کشوری",
-      "سامانه تقسیمات کشوری",
+      'تقسیمات کشوری',
+      'سامانه تقسیمات کشوری',
       null,
       true,
     );
     var s11 = ServiceInformation(
-      "تقسیمات کشوری",
-      "سامانه تقسیمات کشوری",
+      'تقسیمات کشوری',
+      'سامانه تقسیمات کشوری',
       null,
       true,
     );
     var s12 = ServiceInformation(
-      "تقسیمات کشوری",
-      "سامانه تقسیمات کشوری",
+      'تقسیمات کشوری',
+      'سامانه تقسیمات کشوری',
       null,
       true,
     );
     var s13 = ServiceInformation(
-      "تقسیمات کشوری",
-      "سامانه تقسیمات کشوری",
+      'تقسیمات کشوری',
+      'سامانه تقسیمات کشوری',
       null,
       true,
     );

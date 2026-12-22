@@ -46,7 +46,6 @@ class OpenApiController extends GetXController {
     }
   }
 
-
   void extractEndpoints(Map<String, dynamic> map) {
     developer.log('Extract api endpoints');
     var paths = map['paths'] as Map<String, dynamic>;
@@ -60,6 +59,7 @@ class OpenApiController extends GetXController {
             final description = info['description']?.toString() ?? '';
             final parameters = <Parameter>[];
             final paramsRaw = info['parameters'] as List<dynamic>?;
+            final hasSecurity = info['security'] != null;
             if (paramsRaw != null) {
               for (final p in paramsRaw) {
                 if (p is Map<String, dynamic>) {
@@ -86,6 +86,7 @@ class OpenApiController extends GetXController {
               description: description,
               parameters: parameters,
               requestBody: rb,
+              security: hasSecurity,
             );
 
             endpoints.add(ep);

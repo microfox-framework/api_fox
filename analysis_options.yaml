@@ -14,7 +14,6 @@ analyzer:
     - build/**
     - web/**
     - linux/**
-    -
 formatter:
   trailing_commas: preserve
   

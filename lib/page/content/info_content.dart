@@ -71,7 +71,8 @@ class _InfoContentState extends State<InfoContent> {
                     ),
                     code: theme.textTheme.bodyMedium?.copyWith(
                       fontFamily: 'monospace',
-                      backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                      backgroundColor:
+                          theme.colorScheme.surfaceContainerHighest,
                     ),
                     blockquote: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,

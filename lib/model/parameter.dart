@@ -1,24 +1,48 @@
+import 'package:api_fox/utils.dart';
+
+enum ParameterLocation {
+  path,
+  query,
+  header,
+  body,
+  cookie;
+
+  static ParameterLocation getValue(String str) {
+    return ParameterLocation.values.singleWhere(
+      (element) => element.name.equalIgnoreCase(str),
+    );
+  }
+}
+
 class Parameter {
   final String name;
-  final String location; // in: path, query, header, body, cookie
+  final ParameterLocation? location; // in: path, query, header, body, cookie
   final bool required;
-  final String? schemaType;
-  final dynamic example;
+  final String type;
+  final String? description;
 
-  Parameter({required this.name, required this.location, required this.required, this.schemaType, this.example});
+  Parameter({
+    required this.name,
+    required this.location,
+    required this.required,
+    required this.type,
+    required this.description,
+  });
 
-  factory Parameter.fromMap(Map<String, dynamic> m) {
-    final schema = m['schema'] as Map<String, dynamic>?;
-    String? t;
-    if (schema != null) t = schema['type']?.toString();
-    // some swagger variants put type at top-level
-    t ??= m['type']?.toString();
+  factory Parameter.fromMap(Map<String, dynamic> map) {
+    var name = map['name']?.toString() ?? '';
+    var location = map['in'] == null
+        ? null
+        : ParameterLocation.getValue(map['in']);
+    var required = map['required'] ?? false;
+    var type = map['schema']['type'];
+    var description = map['description'];
     return Parameter(
-      name: m['name']?.toString() ?? '',
-      location: m['in']?.toString() ?? 'query',
-      required: (m['required'] == true),
-      schemaType: t,
-      example: m['example'],
+      name: name,
+      location: location,
+      required: required,
+      type: type,
+      description: description,
     );
   }
 }
