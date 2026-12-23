@@ -2,7 +2,8 @@ import 'package:api_fox/component/method.dart';
 import 'package:api_fox/controller/openapi_controller.dart';
 import 'package:api_fox/model/tag_info.dart';
 import 'package:api_fox/utils.dart';
-import 'package:get_x_master/get_x_master.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 
 class SideMenu extends StatefulWidget {
@@ -69,27 +70,29 @@ class _SideMenuState extends State<SideMenu> {
                 ),
               ),
             ),
-            ListTile(
-              selected: isSelected(-1, null),
-              focusColor: Colors.white24,
-              selectedTileColor: Colors.white10,
-              dense: true,
-              enableFeedback: false,
-              onTap: () {
-                setState(() => selectedIndex = -1);
-                openApiController.selectedEndpoint.value = null;
-              },
-              shape: Border(
-                left: isSelected(-1, null)
-                    ? BorderSide(color: Colors.white, width: 5)
-                    : BorderSide(),
-              ),
-              leading: Icon(LucideIcons.book),
-              title: Text(
-                openApiController.apiInfo.value!.title,
-                style: TextStyle(
-                  color: isSelected(-1, null) ? Colors.white : Colors.grey,
-                  fontFamily: 'cairo',
+            ExcludeFocus(
+              child: ListTile(
+                selected: isSelected(-1, null),
+                focusColor: Colors.white24,
+                selectedTileColor: Colors.white10,
+                dense: true,
+                enableFeedback: false,
+                onTap: () {
+                  setState(() => selectedIndex = -1);
+                  openApiController.selectedEndpoint.value = null;
+                },
+                shape: Border(
+                  left: isSelected(-1, null)
+                      ? BorderSide(color: Colors.white, width: 5)
+                      : BorderSide(),
+                ),
+                leading: Icon(LucideIcons.book),
+                title: Text(
+                  openApiController.apiInfo.value!.title,
+                  style: TextStyle(
+                    color: isSelected(-1, null) ? Colors.white : Colors.grey,
+                    fontFamily: 'cairo',
+                  ),
                 ),
               ),
             ),
@@ -98,63 +101,65 @@ class _SideMenuState extends State<SideMenu> {
               openApiController.tags.length,
               (index) {
                 var tag = openApiController.tags[index];
-                return ExpansionTile(
-                  title: Text(tag.name),
-                  children: [
-                    ...List.generate(
-                      openApiController.endpoints
-                          .where(
-                            (item) => item.tags.any(
-                              (i) => i.equalIgnoreCase(tag.name),
-                            ),
-                          )
-                          .length,
-                      (index) {
-                        final ep = openApiController.endpoints
+                return ExcludeFocus(
+                  child: ExpansionTile(
+                    title: Text(tag.name),
+                    children: [
+                      ...List.generate(
+                        openApiController.endpoints
                             .where(
                               (item) => item.tags.any(
                                 (i) => i.equalIgnoreCase(tag.name),
                               ),
                             )
-                            .toList()[index];
-                        return ListTile(
-                          selected: isSelected(index, tag),
-                          focusColor: Colors.white24,
-                          selectedTileColor: Colors.white10,
-                          onTap: () {
-                            setState(() => selectedIndex = index);
-                            openApiController.selectedEndpoint.value = ep;
-                            openApiController.selectedTag.value = tag;
-                          },
-                          shape: Border(
-                            left: isSelected(index, tag)
-                                ? BorderSide(
-                                    color: getColor(
-                                      ep.method,
-                                    ),
-                                    width: 5,
-                                  )
-                                : BorderSide(),
-                          ),
-                          leading: Method(
-                            method: ep.method,
+                            .length,
+                        (index) {
+                          final ep = openApiController.endpoints
+                              .where(
+                                (item) => item.tags.any(
+                                  (i) => i.equalIgnoreCase(tag.name),
+                                ),
+                              )
+                              .toList()[index];
+                          return ListTile(
                             selected: isSelected(index, tag),
-                          ),
-                          title: Text(
-                            ep.path,
-                            style: TextStyle(
-                              color: isSelected(index, tag)
-                                  ? Colors.white
-                                  : Colors.grey,
-                              fontSize: 12,
-                              fontFamily: 'IBMPlexMono',
-                              fontWeight: FontWeight.w100,
+                            focusColor: Colors.white24,
+                            selectedTileColor: Colors.white10,
+                            onTap: () {
+                              setState(() => selectedIndex = index);
+                              openApiController.selectedEndpoint.value = ep;
+                              openApiController.selectedTag.value = tag;
+                            },
+                            shape: Border(
+                              left: isSelected(index, tag)
+                                  ? BorderSide(
+                                      color: getColor(
+                                        ep.method,
+                                      ),
+                                      width: 5,
+                                    )
+                                  : BorderSide(),
                             ),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
+                            leading: Method(
+                              method: ep.method,
+                              selected: isSelected(index, tag),
+                            ),
+                            title: Text(
+                              ep.path,
+                              style: TextStyle(
+                                color: isSelected(index, tag)
+                                    ? Colors.white
+                                    : Colors.grey,
+                                fontSize: 12,
+                                fontFamily: 'IBMPlexMono',
+                                fontWeight: FontWeight.w100,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
                 );
               },
             ),

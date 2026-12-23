@@ -1,5 +1,5 @@
 import 'package:api_fox/model/parameter.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 class ParameterField extends StatefulWidget {
   final Parameter parameter;
@@ -72,7 +72,8 @@ class _ParameterFieldState extends State<ParameterField> {
                     ),
                   ),
                 ),
-                if (widget.parameter.description != null && widget.parameter.description!.trim().isNotEmpty)
+                if (widget.parameter.description != null &&
+                    widget.parameter.description!.trim().isNotEmpty)
                   Text(
                     widget.parameter.description!,
                     style: TextStyle(

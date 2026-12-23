@@ -6,10 +6,15 @@ import 'package:api_fox/model/endpoint.dart';
 import 'package:api_fox/model/parameter.dart';
 import 'package:api_fox/model/request_body.dart';
 import 'package:api_fox/model/tag_info.dart';
-import 'package:get_x_master/get_x_master.dart';
+import 'package:flutter_code_editor/flutter_code_editor.dart';
+import 'package:get/get.dart';
+import 'package:highlight/languages/json.dart';
 import 'package:http/http.dart' as http;
 
-class OpenApiController extends GetXController {
+class OpenApiController extends GetxController {
+  final reqBody = CodeController(language: json);
+  final respBody = CodeController(language: json);
+
   var endpoints = <Endpoint>[].obs;
   var tags = <TagInfo>[].obs;
   var apiInfo = Rxn<ApiInfo>();

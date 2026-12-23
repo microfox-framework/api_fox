@@ -1,9 +1,13 @@
+import 'package:api_fox/component/body.dart';
 import 'package:api_fox/component/method.dart';
 import 'package:api_fox/component/parameter_field.dart';
 import 'package:api_fox/controller/openapi_controller.dart';
 import 'package:api_fox/model/endpoint.dart';
 import 'package:api_fox/model/parameter.dart';
-import 'package:get_x_master/get_x_master.dart';
+import 'package:code_editor/code_editor.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_highlight/themes/darcula.dart';
+import 'package:get/get.dart';
 
 class ApiContent extends StatefulWidget {
   const ApiContent({super.key});
@@ -18,134 +22,181 @@ class _ApiContentState extends State<ApiContent> {
   int _reqTabIndex = 0;
   int _respTabIndex = 0;
 
+  late EditorModel requestBodyEditor;
+
+  @override
+  void initState() {
+    super.initState();
+
+    requestBodyEditor = EditorModel(
+      files: [
+        FileEditor(
+          name: 'request.json',
+          language: 'json',
+          code: openApiController.reqBody.text,
+          readonly: false,
+        ),
+      ],
+      styleOptions: EditorModelStyleOptions(
+        fontFamily: 'IBMPlexMono',
+        fontSize: 14,
+        lineHeight: 1.5,
+        theme: darculaTheme,
+        editorColor: const Color(0xFF282828),
+        editorBorderColor: Colors.transparent,
+        padding: const EdgeInsets.all(12),
+        showUndoRedoButtons: true,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     var endpoint = openApiController.selectedEndpoint.value!;
     ensureValidTab(endpoint);
-    return Padding(
-      padding: const EdgeInsets.all(64.0),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 12,
-        children: [
-          Text(
-            endpoint.tags.first.toUpperCase(),
-            style: TextStyle(
-              fontSize: 18,
-              fontFamily: 'Roboto',
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          Container(
-            padding: EdgeInsets.all(12),
-            height: 50,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              border: BoxBorder.all(color: Colors.white10),
-              color: Color.fromRGBO(34, 40, 40, 255),
-            ),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(openApiController.selectedTag.value!.description),
-            ),
-          ),
-          Text(
-            endpoint.summary,
-            style: TextStyle(
-              fontSize: 18,
-              fontFamily: 'Roboto',
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          Row(
-            spacing: 8,
-            children: [
-              Method(
-                method: endpoint.method,
-                selected: false,
-                height: 32,
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.all(64.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            Text(
+              endpoint.tags.first.toUpperCase(),
+              style: TextStyle(
+                fontSize: 18,
+                fontFamily: 'Roboto',
+                fontWeight: FontWeight.w500,
               ),
-              Expanded(
-                child: Container(
-                  height: 34,
-                  padding: EdgeInsets.only(left: 8),
-                  decoration: BoxDecoration(
-                    border: BoxBorder.all(color: Colors.white10),
-                    color: Color.fromRGBO(34, 40, 40, 255),
-                  ),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      endpoint.path,
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 14,
-                        fontFamily: 'IBMPlexMono',
-                        fontWeight: FontWeight.w100,
+            ),
+            Container(
+              padding: EdgeInsets.all(12),
+              height: 50,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                border: BoxBorder.all(color: Colors.white10),
+                color: Color.fromRGBO(34, 40, 40, 255),
+              ),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(openApiController.selectedTag.value!.description),
+              ),
+            ),
+            Text(
+              endpoint.summary,
+              style: TextStyle(
+                fontSize: 18,
+                fontFamily: 'Roboto',
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            Row(
+              spacing: 8,
+              children: [
+                Method(
+                  method: endpoint.method,
+                  selected: false,
+                  height: 32,
+                ),
+                Expanded(
+                  child: Container(
+                    height: 34,
+                    padding: EdgeInsets.only(left: 8),
+                    decoration: BoxDecoration(
+                      border: BoxBorder.all(color: Colors.white10),
+                      color: Color.fromRGBO(34, 40, 40, 255),
+                    ),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        endpoint.path,
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontSize: 14,
+                          fontFamily: 'IBMPlexMono',
+                          fontWeight: FontWeight.w100,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              SizedBox(
-                height: 32,
-                child: ElevatedButton(
-                  onPressed: () {},
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Color.fromRGBO(99, 102, 241, 1),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.zero,
+                SizedBox(
+                  height: 32,
+                  child: ElevatedButton(
+                    onPressed: () {},
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Color.fromRGBO(99, 102, 241, 1),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.zero,
+                      ),
+                    ),
+                    child: Row(
+                      spacing: 8,
+                      children: [
+                        Icon(Icons.send, size: 14, color: Colors.white),
+                        Text('Send', style: TextStyle(color: Colors.white)),
+                      ],
                     ),
                   ),
-                  child: Row(
-                    spacing: 8,
-                    children: [
-                      Icon(Icons.send, size: 14, color: Colors.white),
-                      Text('Send', style: TextStyle(color: Colors.white)),
-                    ],
-                  ),
                 ),
-              ),
-            ],
-          ),
-          requestTabs(endpoint),
-          Column(
-            spacing: 8,
-            children: endpoint.parameters
-                .where((item) {
-                  switch (_reqTabIndex) {
-                    case 0:
-                      return item.location == ParameterLocation.path;
-                    case 1:
-                      return item.location == ParameterLocation.query;
-                    case 2:
-                      return item.location == ParameterLocation.header;
-                    default:
-                      return false;
-                  }
-                })
-                .map((item) => ParameterField(parameter: item))
-                .toList(),
-          ),
-          Divider(color: Colors.white30),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            spacing: 4,
-            children: [
-              Text('Status : ',style: TextStyle(fontSize: 12,color: Colors.grey)),
-              Text('200 OK',style: TextStyle(fontSize: 12,color: Colors.orangeAccent)),
-              SizedBox(width: 12),
-              Text('Time : ',style: TextStyle(fontSize: 12,color: Colors.grey)),
-              Text('2311 ms',style: TextStyle(fontSize: 12,color: Colors.orangeAccent)),
-              SizedBox(width: 12),
-              Text('Size : ',style: TextStyle(fontSize: 12,color: Colors.grey)),
-              Text('1.45 KB',style: TextStyle(fontSize: 12,color: Colors.orangeAccent)),
-            ],
-          ),
-          responseTabs(endpoint),
-        ],
+              ],
+            ),
+            requestTabs(endpoint),
+            Column(
+              spacing: 8,
+              children: endpoint.parameters
+                  .where((item) {
+                    switch (_reqTabIndex) {
+                      case 0:
+                        return item.location == ParameterLocation.path;
+                      case 1:
+                        return item.location == ParameterLocation.query;
+                      case 2:
+                        return item.location == ParameterLocation.header;
+                      default:
+                        return false;
+                    }
+                  })
+                  .map((item) => ParameterField(parameter: item))
+                  .toList(),
+            ),
+            if (containBody(endpoint) && _reqTabIndex == 3)
+              Body(controller: openApiController.reqBody),
+            Divider(color: Colors.white30),
+            status(),
+            responseTabs(endpoint),
+            if (_respTabIndex == 0)
+              Body(controller: openApiController.respBody),
+          ],
+        ),
       ),
+    );
+  }
+
+  Widget status() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      spacing: 4,
+      children: [
+        Text('Status : ', style: TextStyle(fontSize: 12, color: Colors.grey)),
+        Text(
+          '200 OK',
+          style: TextStyle(fontSize: 12, color: Colors.orangeAccent),
+        ),
+        SizedBox(width: 12),
+        Text('Time : ', style: TextStyle(fontSize: 12, color: Colors.grey)),
+        Text(
+          '2311 ms',
+          style: TextStyle(fontSize: 12, color: Colors.orangeAccent),
+        ),
+        SizedBox(width: 12),
+        Text('Size : ', style: TextStyle(fontSize: 12, color: Colors.grey)),
+        Text(
+          '1.45 KB',
+          style: TextStyle(fontSize: 12, color: Colors.orangeAccent),
+        ),
+      ],
     );
   }
 
@@ -172,6 +223,7 @@ class _ApiContentState extends State<ApiContent> {
                 child: Text(
                   'Path Parameters',
                   style: TextStyle(
+                    fontFamily: 'cairo',
                     color: _reqTabIndex == 0 ? Colors.white : Colors.white30,
                   ),
                 ),
@@ -197,6 +249,7 @@ class _ApiContentState extends State<ApiContent> {
                 child: Text(
                   'Query Parameters',
                   style: TextStyle(
+                    fontFamily: 'cairo',
                     color: _reqTabIndex == 1 ? Colors.white : Colors.white30,
                   ),
                 ),
@@ -222,6 +275,7 @@ class _ApiContentState extends State<ApiContent> {
                 child: Text(
                   'Headers',
                   style: TextStyle(
+                    fontFamily: 'cairo',
                     color: _reqTabIndex == 2 ? Colors.white : Colors.white30,
                   ),
                 ),
@@ -247,6 +301,7 @@ class _ApiContentState extends State<ApiContent> {
                 child: Text(
                   'Request Body',
                   style: TextStyle(
+                    fontFamily: 'cairo',
                     color: _reqTabIndex == 3 ? Colors.white : Colors.white30,
                   ),
                 ),
@@ -272,6 +327,7 @@ class _ApiContentState extends State<ApiContent> {
                 child: Text(
                   'Authorization',
                   style: TextStyle(
+                    fontFamily: 'cairo',
                     color: _reqTabIndex == 4 ? Colors.white : Colors.white30,
                   ),
                 ),
@@ -304,6 +360,7 @@ class _ApiContentState extends State<ApiContent> {
               child: Text(
                 'Response Body',
                 style: TextStyle(
+                  fontFamily: 'cairo',
                   color: _respTabIndex == 0 ? Colors.white : Colors.white30,
                 ),
               ),
@@ -326,8 +383,9 @@ class _ApiContentState extends State<ApiContent> {
             ),
             child: Center(
               child: Text(
-                'Header',
+                'Headers',
                 style: TextStyle(
+                  fontFamily: 'cairo',
                   color: _respTabIndex == 1 ? Colors.white : Colors.white30,
                 ),
               ),

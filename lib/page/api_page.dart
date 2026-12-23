@@ -2,7 +2,8 @@ import 'package:api_fox/component/side_menu.dart';
 import 'package:api_fox/controller/openapi_controller.dart';
 import 'package:api_fox/page/content/api_content.dart';
 import 'package:api_fox/page/content/info_content.dart';
-import 'package:get_x_master/get_x_master.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class ApiPage extends StatefulWidget {
   const ApiPage({super.key});

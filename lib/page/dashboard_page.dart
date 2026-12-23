@@ -1,5 +1,6 @@
 import 'package:api_fox/service_information.dart';
-import 'package:get_x_master/get_x_master.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class Dashboard extends StatefulWidget {
   const Dashboard({super.key});

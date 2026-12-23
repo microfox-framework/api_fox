@@ -1,7 +1,8 @@
 import 'package:api_fox/component/key_value.dart';
 import 'package:api_fox/controller/openapi_controller.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
-import 'package:get_x_master/get_x_master.dart';
+import 'package:get/get.dart';
 
 class InfoContent extends StatefulWidget {
   const InfoContent({super.key});
