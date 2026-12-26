@@ -4,7 +4,7 @@ import 'package:flutter_highlight/themes/darcula.dart';
 
 class Body extends StatefulWidget {
   final CodeController controller;
-  const new({super.key, required this.controller});
+  const Body({super.key, required this.controller});
 
   @override
   State<Body> createState() => _BodyState();

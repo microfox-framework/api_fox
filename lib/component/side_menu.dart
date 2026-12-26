@@ -129,6 +129,7 @@ class _SideMenuState extends State<SideMenu> {
                               setState(() => selectedIndex = index);
                               openApiController.selectedEndpoint.value = ep;
                               openApiController.selectedTag.value = tag;
+                              openApiController.fillExampleValues(ep);
                             },
                             shape: Border(
                               left: isSelected(index, tag)

@@ -17,10 +17,10 @@ class ApiInfo {
 
   factory ApiInfo.fromJson(Map<String, dynamic> json) {
     return ApiInfo(
-      json['description'] as String,
-      json['version'] as String,
-      json['title'] as String,
-      json['termsOfService'] as String,
+      json['description']?.toString() ?? '',
+      json['version']?.toString() ?? '',
+      json['title']?.toString() ?? '',
+      json['termsOfService']?.toString() ?? '',
       (json['contact'] as Map<String, dynamic>?)?.map(
             (k, v) => MapEntry(k, v.toString()),
           ) ??

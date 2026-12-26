@@ -1,17 +1,25 @@
+import 'package:api_fox/controller/openapi_controller.dart';
 import 'package:api_fox/model/parameter.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class ParameterField extends StatefulWidget {
   final Parameter parameter;
-  const new({super.key, required this.parameter});
+  const ParameterField({super.key, required this.parameter});
 
   @override
   State<ParameterField> createState() => _ParameterFieldState();
 }
 
 class _ParameterFieldState extends State<ParameterField> {
+  final openApiController = Get.find<OpenApiController>();
+
   @override
   Widget build(BuildContext context) {
+    final ctrl = openApiController.getParamController(
+      widget.parameter.name,
+      example: widget.parameter.example ?? '',
+    );
     return Container(
       padding: EdgeInsets.only(left: 16, right: 16, top: 8, bottom: 8),
       decoration: BoxDecoration(
@@ -49,6 +57,7 @@ class _ParameterFieldState extends State<ParameterField> {
               spacing: 8,
               children: [
                 TextField(
+                  controller: ctrl,
                   maxLines: 1,
                   style: TextStyle(
                     fontFamily: 'IBMPlexMono',
