@@ -104,8 +104,9 @@ class RequestBody {
           }
         }
 
-        // form-urlencoded
+        // form-urlencoded / multipart
         if (mediaType.contains('x-www-form-urlencoded') ||
+            mediaType.contains('multipart') ||
             mediaType.contains('form')) {
           final fields = <MapEntry<String, String>>[];
           if (exampleValue is Map) {
@@ -127,6 +128,15 @@ class RequestBody {
           }
           if (fields.isNotEmpty) {
             formExamples[mediaType] = fields;
+          }
+        }
+
+        // text/plain and other text/*
+        if (mediaType.startsWith('text/') && !mediaType.contains('xml')) {
+          if (exampleValue != null) {
+            examples[mediaType] = exampleValue is String
+                ? exampleValue
+                : exampleValue.toString();
           }
         }
       });

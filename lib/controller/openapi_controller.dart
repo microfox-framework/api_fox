@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'dart:developer' as developer;
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:api_fox/model/api_info.dart';
 import 'package:api_fox/model/auth_config.dart';
@@ -18,6 +20,7 @@ import 'package:highlight/highlight.dart';
 import 'package:highlight/languages/json.dart';
 import 'package:highlight/languages/xml.dart';
 import 'package:http/http.dart' as http;
+import 'package:file_picker/file_picker.dart';
 
 class OpenApiController extends GetxController {
   final reqBody = CodeController(language: json);
@@ -43,6 +46,11 @@ class OpenApiController extends GetxController {
 
   // Form-urlencoded fields
   var formFields = <FormFieldItem>[].obs;
+
+  // File upload (octet-stream / multipart file)
+  final selectedFileName = ''.obs;
+  final selectedFilePath = ''.obs;
+  Uint8List? selectedFileBytes;
 
   // Auth
   final auth = AuthConfig();
@@ -90,6 +98,34 @@ class OpenApiController extends GetxController {
     }
   }
 
+  Future<void> pickUploadFile() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.any,
+        withData: true, // load bytes so we work on web & desktop
+      );
+      if (result == null || result.files.isEmpty) return;
+      final file = result.files.single;
+      selectedFileName.value = file.name;
+      selectedFilePath.value = file.path ?? '';
+      selectedFileBytes = file.bytes;
+      // If bytes not provided (some platforms), try reading from path
+      if (selectedFileBytes == null &&
+          file.path != null &&
+          file.path!.isNotEmpty) {
+        selectedFileBytes = await File(file.path!).readAsBytes();
+      }
+    } catch (e) {
+      developer.log('pickUploadFile error: $e');
+    }
+  }
+
+  void clearUploadFile() {
+    selectedFileName.value = '';
+    selectedFilePath.value = '';
+    selectedFileBytes = null;
+  }
+
   /// Force CodeController text update + UI rebuild
   void _setReqBodyText(String text, {required Mode language}) {
     reqBody.language = language;
@@ -111,7 +147,10 @@ class OpenApiController extends GetxController {
           '<?xml version="1.0" encoding="UTF-8"?>\n<root/>',
           language: xml,
         );
+      } else if (type == BodyContentType.textPlain) {
+        _setReqBodyText('', language: json);
       }
+      // octet-stream / form types use their own UI; no editor text needed
     }
   }
 
@@ -131,6 +170,7 @@ class OpenApiController extends GetxController {
           _setReqBodyText(pretty, language: xml);
         }
       }
+      // text/plain and others: no special formatting
     } catch (_) {}
   }
 
@@ -197,6 +237,8 @@ class OpenApiController extends GetxController {
           '<?xml version="1.0" encoding="UTF-8"?>\n<root/>',
           language: xml,
         );
+      } else if (bodyContentType.value == BodyContentType.textPlain) {
+        _setReqBodyText('', language: json);
       }
       return;
     }
@@ -238,10 +280,12 @@ class OpenApiController extends GetxController {
         }
         break;
       case BodyContentType.formUrlEncoded:
+      case BodyContentType.multipartFormData:
         final formEx = rb.formExamples.entries
             .where((e) =>
                 e.key.contains('x-www-form-urlencoded') ||
-                e.key.contains('form'))
+                e.key.contains('form') ||
+                e.key.contains('multipart'))
             .map((e) => e.value)
             .firstOrNull;
         List<MapEntry<String, String>>? fields = formEx;
@@ -261,6 +305,26 @@ class OpenApiController extends GetxController {
         } else {
           formFields.add(FormFieldItem());
         }
+        break;
+      case BodyContentType.textPlain:
+        final plainExample = rb.examples.entries
+            .where((e) =>
+                e.key.contains('text/plain') || e.key.contains('text/'))
+            .map((e) => e.value)
+            .firstOrNull;
+        if (plainExample != null && plainExample.isNotEmpty) {
+          _setReqBodyText(plainExample, language: json);
+        } else if (rb.objectExample != null) {
+          _setReqBodyText(
+            const JsonEncoder.withIndent('  ').convert(rb.objectExample),
+            language: json,
+          );
+        } else {
+          _setReqBodyText('', language: json);
+        }
+        break;
+      case BodyContentType.octetStream:
+        // File is selected via UI; nothing to put in the text editor
         break;
     }
   }
@@ -308,10 +372,25 @@ class OpenApiController extends GetxController {
     respBody.text = '';
 
     try {
-      final base = selectedServer.value.isNotEmpty
-          ? selectedServer.value
+      var base = selectedServer.value.isNotEmpty
+          ? selectedServer.value.trim()
           : baseUrlController.text.trim();
+      if (base.isEmpty) {
+        base = 'http://127.0.0.1:9090';
+      }
+      // Ensure base has scheme; otherwise Uri.parse treats it as path-only
+      if (!base.contains('://')) {
+        base = 'http://$base';
+      }
+      // Normalize: remove trailing slash so path join is clean
+      if (base.endsWith('/')) {
+        base = base.substring(0, base.length - 1);
+      }
+
       var path = endpoint.path;
+      if (!path.startsWith('/')) {
+        path = '/$path';
+      }
 
       for (final p in endpoint.parameters
           .where((e) => e.location == ParameterLocation.path)) {
@@ -330,6 +409,13 @@ class OpenApiController extends GetxController {
       final uri = Uri.parse('$base$path').replace(
         queryParameters: queryParams.isEmpty ? null : queryParams,
       );
+
+      if (!uri.hasScheme || !uri.hasAuthority) {
+        throw ArgumentError(
+          'Invalid request URI (no host): $uri. '
+          'Please set a full base URL like http://host:port',
+        );
+      }
 
       final headers = <String, String>{};
       for (final p in endpoint.parameters
@@ -350,6 +436,10 @@ class OpenApiController extends GetxController {
             headers['Content-Type'] = BodyContentType.xml.mediaType;
             body = reqBody.text;
             break;
+          case BodyContentType.textPlain:
+            headers['Content-Type'] = BodyContentType.textPlain.mediaType;
+            body = reqBody.text;
+            break;
           case BodyContentType.formUrlEncoded:
             headers['Content-Type'] =
                 BodyContentType.formUrlEncoded.mediaType;
@@ -364,38 +454,92 @@ class OpenApiController extends GetxController {
                     '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}')
                 .join('&');
             break;
+          case BodyContentType.octetStream:
+            headers['Content-Type'] = BodyContentType.octetStream.mediaType;
+            if (selectedFileBytes != null) {
+              body = selectedFileBytes;
+            } else if (selectedFilePath.value.isNotEmpty) {
+              body = await File(selectedFilePath.value).readAsBytes();
+            } else {
+              throw ArgumentError(
+                'No file selected for application/octet-stream body',
+              );
+            }
+            break;
+          case BodyContentType.multipartFormData:
+            // Handled specially below with MultipartRequest
+            break;
         }
       }
 
       final stopwatch = Stopwatch()..start();
       late http.Response response;
 
-      switch (endpoint.method.toUpperCase()) {
-        case 'GET':
-          response = await http.get(uri, headers: headers);
-          break;
-        case 'POST':
-          response = await http.post(uri, headers: headers, body: body);
-          break;
-        case 'PUT':
-          response = await http.put(uri, headers: headers, body: body);
-          break;
-        case 'PATCH':
-          response = await http.patch(uri, headers: headers, body: body);
-          break;
-        case 'DELETE':
-          response = await http.delete(uri, headers: headers, body: body);
-          break;
-        default:
-          response = await http.get(uri, headers: headers);
+      if (endpoint.requestBody != null &&
+          bodyContentType.value == BodyContentType.multipartFormData) {
+        // MultipartRequest: do not set Content-Type manually (boundary is added)
+        final request = http.MultipartRequest(
+          endpoint.method.toUpperCase(),
+          uri,
+        );
+        request.headers.addAll(headers);
+        for (final f in formFields) {
+          if (f.key.isNotEmpty) {
+            request.fields[f.key] = f.value;
+          }
+        }
+        // Attach selected file if any (common field name: file / additionalMetadata)
+        if (selectedFileBytes != null || selectedFilePath.value.isNotEmpty) {
+          final bytes = selectedFileBytes ??
+              await File(selectedFilePath.value).readAsBytes();
+          final filename = selectedFileName.value.isNotEmpty
+              ? selectedFileName.value
+              : 'file';
+          request.files.add(
+            http.MultipartFile.fromBytes(
+              'file',
+              bytes,
+              filename: filename,
+            ),
+          );
+        }
+        final streamed = await request.send();
+        response = await http.Response.fromStream(streamed);
+      } else {
+        switch (endpoint.method.toUpperCase()) {
+          case 'GET':
+            response = await http.get(uri, headers: headers);
+            break;
+          case 'POST':
+            response = await http.post(uri, headers: headers, body: body);
+            break;
+          case 'PUT':
+            response = await http.put(uri, headers: headers, body: body);
+            break;
+          case 'PATCH':
+            response = await http.patch(uri, headers: headers, body: body);
+            break;
+          case 'DELETE':
+            response = await http.delete(uri, headers: headers, body: body);
+            break;
+          default:
+            response = await http.get(uri, headers: headers);
+        }
       }
       stopwatch.stop();
+
+      // Flatten multi-value headers to single string for display
+      final respHeaders = <String, String>{};
+      response.headers.forEach((k, v) {
+        respHeaders[k] = v;
+      });
 
       responseMeta.apply(
         code: response.statusCode,
         reason: response.reasonPhrase ?? '',
         elapsedMs: stopwatch.elapsedMilliseconds,
         bytes: response.bodyBytes.length,
+        responseHeaders: respHeaders,
       );
 
       final contentType = response.headers['content-type'] ?? '';
@@ -462,15 +606,39 @@ class OpenApiController extends GetxController {
 
   void extractServers(Map<String, dynamic> map, String fallback) {
     servers.clear();
+    final fallbackUri = Uri.tryParse(fallback);
     if (map['servers'] is List) {
       for (final s in map['servers'] as List) {
         if (s is Map && s['url'] != null) {
-          servers.add(s['url'].toString());
+          var url = s['url'].toString().trim();
+          // Resolve relative server URLs against the fallback base (OpenAPI allows relative server urls)
+          if (url.isNotEmpty && !url.contains('://')) {
+            if (fallbackUri != null && fallbackUri.hasScheme && fallbackUri.hasAuthority) {
+              // Join base origin + relative path
+              final baseOrigin = '${fallbackUri.scheme}://${fallbackUri.authority}';
+              if (url.startsWith('/')) {
+                url = '$baseOrigin$url';
+              } else {
+                // relative path – append to base path
+                final basePath = fallbackUri.path.endsWith('/')
+                    ? fallbackUri.path
+                    : '${fallbackUri.path}/';
+                url = '$baseOrigin$basePath$url';
+              }
+            } else if (fallback.isNotEmpty) {
+              // Fallback itself may be origin-only
+              final base = fallback.endsWith('/') ? fallback.substring(0, fallback.length - 1) : fallback;
+              url = url.startsWith('/') ? '$base$url' : '$base/$url';
+            }
+          }
+          if (url.isNotEmpty) {
+            servers.add(url);
+          }
         }
       }
     }
     if (servers.isEmpty) {
-      servers.add(fallback);
+      servers.add(fallback.isNotEmpty ? fallback : 'http://127.0.0.1:9090');
     }
     selectedServer.value = servers.first;
     baseUrlController.text = servers.first;

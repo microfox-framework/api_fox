@@ -183,6 +183,7 @@ class _ApiContentState extends State<ApiContent> {
             status(),
             responseTabs(endpoint),
             if (_respTabIndex == 0) responseBodySection(),
+            if (_respTabIndex == 1) responseHeadersSection(),
           ],
         ),
       ),
@@ -263,8 +264,9 @@ class _ApiContentState extends State<ApiContent> {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8,
       children: [
-        Row(
+        Wrap(
           spacing: 8,
+          runSpacing: 8,
           children: [
             _contentTypeChip('JSON', BodyContentType.json),
             _contentTypeChip('XML', BodyContentType.xml),
@@ -272,10 +274,21 @@ class _ApiContentState extends State<ApiContent> {
               'x-www-form-urlencoded',
               BodyContentType.formUrlEncoded,
             ),
-            Spacer(),
+            _contentTypeChip('text/plain', BodyContentType.textPlain),
+            _contentTypeChip(
+              'multipart/form-data',
+              BodyContentType.multipartFormData,
+            ),
+            _contentTypeChip(
+              'octet-stream',
+              BodyContentType.octetStream,
+            ),
             Obx(() {
-              if (openApiController.bodyContentType.value == BodyContentType.formUrlEncoded) {
-                return SizedBox.shrink();
+              final t = openApiController.bodyContentType.value;
+              if (t == BodyContentType.formUrlEncoded ||
+                  t == BodyContentType.multipartFormData ||
+                  t == BodyContentType.octetStream) {
+                return const SizedBox.shrink();
               }
               return SizedBox(
                 height: 28,
@@ -298,8 +311,20 @@ class _ApiContentState extends State<ApiContent> {
           ],
         ),
         Obx(() {
-          if (openApiController.bodyContentType.value == BodyContentType.formUrlEncoded) {
+          final t = openApiController.bodyContentType.value;
+          if (t == BodyContentType.formUrlEncoded) {
             return formUrlEncodedSection();
+          } else if (t == BodyContentType.multipartFormData) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 12,
+              children: [
+                formUrlEncodedSection(),
+                fileUploadSection(),
+              ],
+            );
+          } else if (t == BodyContentType.octetStream) {
+            return fileUploadSection();
           } else {
             return Body(
               controller: openApiController.reqBody,
@@ -407,6 +432,73 @@ class _ApiContentState extends State<ApiContent> {
             ),
           ),
         ],
+      );
+    });
+  }
+
+  Widget fileUploadSection() {
+    return Obx(() {
+      final name = openApiController.selectedFileName.value;
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: const Color.fromRGBO(34, 40, 40, 255),
+          border: Border.all(color: Colors.white24),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                name.isEmpty ? 'No file selected' : name,
+                style: TextStyle(
+                  fontFamily: 'IBMPlexMono',
+                  fontSize: 12,
+                  color: name.isEmpty ? Colors.white38 : Colors.white,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: 8),
+            SizedBox(
+              height: 28,
+              child: ElevatedButton(
+                onPressed: () => openApiController.pickUploadFile(),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color.fromRGBO(55, 57, 66, 1),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.zero,
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                ),
+                child: const Text(
+                  'Select File',
+                  style: TextStyle(color: Colors.white, fontSize: 12),
+                ),
+              ),
+            ),
+            if (name.isNotEmpty) ...[
+              const SizedBox(width: 8),
+              SizedBox(
+                height: 28,
+                child: ElevatedButton(
+                  onPressed: () => openApiController.clearUploadFile(),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color.fromRGBO(80, 40, 40, 1),
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.zero,
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                  ),
+                  child: const Text(
+                    'Clear',
+                    style: TextStyle(color: Colors.white, fontSize: 12),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
       );
     });
   }
@@ -623,6 +715,79 @@ class _ApiContentState extends State<ApiContent> {
         Body(controller: openApiController.respBody),
       ],
     );
+  }
+
+  Widget responseHeadersSection() {
+    return Obx(() {
+      final headers = openApiController.responseMeta.headers;
+      if (headers.isEmpty) {
+        return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: const Color.fromRGBO(34, 40, 40, 255),
+            border: Border.all(color: Colors.white10),
+          ),
+          child: const Text(
+            'No response headers (send a request first)',
+            style: TextStyle(
+              fontFamily: 'IBMPlexMono',
+              fontSize: 12,
+              color: Colors.white38,
+            ),
+          ),
+        );
+      }
+      final entries = headers.entries.toList()
+        ..sort((a, b) => a.key.toLowerCase().compareTo(b.key.toLowerCase()));
+      return Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: const Color.fromRGBO(34, 40, 40, 255),
+          border: Border.all(color: Colors.white10),
+        ),
+        child: Column(
+          children: [
+            for (final e in entries)
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: const BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: Colors.white10),
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 200,
+                      child: Text(
+                        e.key,
+                        style: const TextStyle(
+                          fontFamily: 'IBMPlexMono',
+                          fontSize: 12,
+                          color: Colors.orangeAccent,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: SelectableText(
+                        e.value,
+                        style: const TextStyle(
+                          fontFamily: 'IBMPlexMono',
+                          fontSize: 12,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      );
+    });
   }
 
   Widget status() {
