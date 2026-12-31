@@ -451,72 +451,74 @@ class _ApiPageState extends State<ApiPage> {
   }
 
   Widget responseHeadersSection() {
-    return Obx(() {
-      final headers = _openApiController.responseMeta.headers;
-      if (headers.isEmpty) {
+    return Obx(
+      () {
+        final headers = _openApiController.responseMeta.headers;
+        if (headers.isEmpty) {
+          return Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color.fromRGBO(34, 40, 40, 255),
+              border: Border.all(color: Colors.white10),
+            ),
+            child: const Text(
+              'No response headers (send a request first)',
+              style: TextStyle(
+                fontFamily: 'IBMPlexMono',
+                fontSize: 12,
+                color: Colors.white38,
+              ),
+            ),
+          );
+        }
+        final entries = headers.entries.toList()..sort((a, b) => a.key.toLowerCase().compareTo(b.key.toLowerCase()));
         return Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: const Color.fromRGBO(34, 40, 40, 255),
             border: Border.all(color: Colors.white10),
           ),
-          child: const Text(
-            'No response headers (send a request first)',
-            style: TextStyle(
-              fontFamily: 'IBMPlexMono',
-              fontSize: 12,
-              color: Colors.white38,
-            ),
+          child: Column(
+            children: [
+              for (final e in entries)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: const BoxDecoration(
+                    border: Border(bottom: BorderSide(color: Colors.white10)),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: 300,
+                        child: Text(
+                          e.key,
+                          style: const TextStyle(
+                            fontFamily: 'IBMPlexMono',
+                            fontSize: 12,
+                            color: Colors.orangeAccent,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: SelectableText(
+                          e.value,
+                          style: const TextStyle(
+                            fontFamily: 'IBMPlexMono',
+                            fontSize: 12,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ),
         );
-      }
-      final entries = headers.entries.toList()..sort((a, b) => a.key.toLowerCase().compareTo(b.key.toLowerCase()));
-      return Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: const Color.fromRGBO(34, 40, 40, 255),
-          border: Border.all(color: Colors.white10),
-        ),
-        child: Column(
-          children: [
-            for (final e in entries)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: const BoxDecoration(
-                  border: Border(bottom: BorderSide(color: Colors.white10)),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: 300,
-                      child: Text(
-                        e.key,
-                        style: const TextStyle(
-                          fontFamily: 'IBMPlexMono',
-                          fontSize: 12,
-                          color: Colors.orangeAccent,
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: SelectableText(
-                        e.value,
-                        style: const TextStyle(
-                          fontFamily: 'IBMPlexMono',
-                          fontSize: 12,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      );
-    });
+      },
+    );
   }
 
   Widget status() {
