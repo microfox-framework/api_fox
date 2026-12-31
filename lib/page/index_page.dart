@@ -5,14 +5,14 @@ import 'package:api_fox/page/content/info_content.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class ApiPage extends StatefulWidget {
-  const ApiPage({super.key});
+class IndexPage extends StatefulWidget {
+  const IndexPage({super.key});
 
   @override
-  State<ApiPage> createState() => _ApiPageState();
+  State<IndexPage> createState() => _IndexPageState();
 }
 
-class _ApiPageState extends State<ApiPage> {
+class _IndexPageState extends State<IndexPage> {
   final swaggerController = Get.find<OpenApiController>();
 
   @override

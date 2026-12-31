@@ -33,9 +33,7 @@ class Parameter {
 
   factory Parameter.fromMap(Map<String, dynamic> map) {
     var name = map['name']?.toString() ?? '';
-    var location = map['in'] == null
-        ? null
-        : ParameterLocation.getValue(map['in']);
+    var location = map['in'] == null ? null: ParameterLocation.getValue(map['in']);
     var required = map['required'] ?? false;
     var schema = map['schema'] as Map<String, dynamic>?;
     var type = schema?['type']?.toString() ?? map['type']?.toString() ?? 'string';

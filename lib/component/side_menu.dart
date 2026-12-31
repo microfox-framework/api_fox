@@ -82,9 +82,7 @@ class _SideMenuState extends State<SideMenu> {
                   openApiController.selectedEndpoint.value = null;
                 },
                 shape: Border(
-                  left: isSelected(-1, null)
-                      ? BorderSide(color: Colors.white, width: 5)
-                      : BorderSide(),
+                  left: isSelected(-1, null) ? BorderSide(color: Colors.white, width: 5) : BorderSide(),
                 ),
                 leading: Icon(LucideIcons.book),
                 title: Text(
@@ -103,7 +101,10 @@ class _SideMenuState extends State<SideMenu> {
                 var tag = openApiController.tags[index];
                 return ExcludeFocus(
                   child: ExpansionTile(
-                    title: Text(tag.name),
+                    title: Text(
+                      tag.name.toUpperCase(),
+                      style: TextStyle(fontFamily: 'cairo', fontSize: 14, fontWeight: FontWeight.w600),
+                    ),
                     children: [
                       ...List.generate(
                         openApiController.endpoints
@@ -148,9 +149,7 @@ class _SideMenuState extends State<SideMenu> {
                             title: Text(
                               ep.path,
                               style: TextStyle(
-                                color: isSelected(index, tag)
-                                    ? Colors.white
-                                    : Colors.grey,
+                                color: isSelected(index, tag) ? Colors.white : Colors.grey,
                                 fontSize: 12,
                                 fontFamily: 'IBMPlexMono',
                                 fontWeight: FontWeight.w100,
@@ -174,8 +173,7 @@ class _SideMenuState extends State<SideMenu> {
     if (tag == null && selectedIndex == index) {
       return true;
     } else {
-      return selectedIndex == index &&
-          openApiController.selectedTag.value == tag;
+      return selectedIndex == index && openApiController.selectedTag.value == tag;
     }
   }
 }

@@ -12,9 +12,7 @@ class AuthConfig {
   final password = TextEditingController(text: 'password');
 
   // Bearer
-  final bearerToken = TextEditingController(
-    text: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example',
-  );
+  final bearerToken = TextEditingController(text: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example');
 
   // API Key
   final apiKeyName = TextEditingController(text: 'X-API-Key');
@@ -24,8 +22,7 @@ class AuthConfig {
   // OAuth2
   final clientId = TextEditingController(text: 'client_id');
   final clientSecret = TextEditingController(text: 'client_secret');
-  final tokenUrl =
-      TextEditingController(text: 'http://127.0.0.1:9090/oauth/token');
+  final tokenUrl = TextEditingController(text: 'http://127.0.0.1:9090/oauth/token');
   final scope = TextEditingController(text: 'read write');
   final accessToken = TextEditingController(text: '');
   final grantType = 'client_credentials'.obs;
@@ -34,8 +31,7 @@ class AuthConfig {
     final headers = <String, String>{};
     switch (authType.value) {
       case AuthType.basic:
-        final credentials =
-            base64Encode(utf8.encode('${username.text}:${password.text}'));
+        final credentials = base64Encode(utf8.encode('${username.text}:${password.text}'));
         headers['Authorization'] = 'Basic $credentials';
         break;
       case AuthType.bearer:
@@ -60,9 +56,7 @@ class AuthConfig {
   }
 
   Map<String, String> buildQueryParams() {
-    if (authType.value == AuthType.apiKey &&
-        apiKeyIn.value == 'query' &&
-        apiKeyName.text.isNotEmpty) {
+    if (authType.value == AuthType.apiKey && apiKeyIn.value == 'query' && apiKeyName.text.isNotEmpty) {
       return {apiKeyName.text: apiKeyValue.text};
     }
     return {};

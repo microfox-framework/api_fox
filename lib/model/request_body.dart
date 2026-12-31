@@ -2,10 +2,13 @@ import 'dart:convert';
 
 class RequestBody {
   final Map<String, dynamic>? content;
+
   /// mediaType -> example string (already formatted)
   final Map<String, String> examples;
+
   /// mediaType -> list of form fields for application/x-www-form-urlencoded
   final Map<String, List<MapEntry<String, String>>> formExamples;
+
   /// Generated object example (from schema) used as fallback for any media type
   final Map<String, dynamic>? objectExample;
 
@@ -16,10 +19,7 @@ class RequestBody {
     this.objectExample,
   });
 
-  factory RequestBody.fromMap(
-    Map<String, dynamic> m, {
-    Map<String, dynamic>? document,
-  }) {
+  factory RequestBody.fromMap(Map<String, dynamic> m, {Map<String, dynamic>? document}) {
     final content = m['content'] as Map<String, dynamic>?;
     final examples = <String, String>{};
     final formExamples = <String, List<MapEntry<String, String>>>{};
@@ -37,8 +37,7 @@ class RequestBody {
           exampleValue = mediaObj['example'];
         }
         // 2. content[mediaType].examples.{name}.value
-        else if (mediaObj['examples'] is Map &&
-            (mediaObj['examples'] as Map).isNotEmpty) {
+        else if (mediaObj['examples'] is Map && (mediaObj['examples'] as Map).isNotEmpty) {
           final first = (mediaObj['examples'] as Map).values.first;
           if (first is Map && first['value'] != null) {
             exampleValue = first['value'];
@@ -66,9 +65,7 @@ class RequestBody {
           objectExample = Map<String, dynamic>.from(
             exampleValue.map((k, v) => MapEntry(k.toString(), v)),
           );
-        } else if (objectExample == null &&
-            schema != null &&
-            schema['properties'] is Map) {
+        } else if (objectExample == null && schema != null && schema['properties'] is Map) {
           final generated = _generateFromSchema(schema, document);
           if (generated is Map) {
             objectExample = Map<String, dynamic>.from(
@@ -84,8 +81,7 @@ class RequestBody {
               examples[mediaType] = exampleValue;
             } else {
               try {
-                examples[mediaType] =
-                    const JsonEncoder.withIndent('  ').convert(exampleValue);
+                examples[mediaType] = const JsonEncoder.withIndent('  ').convert(exampleValue);
               } catch (_) {
                 examples[mediaType] = exampleValue.toString();
               }
@@ -105,9 +101,7 @@ class RequestBody {
         }
 
         // form-urlencoded / multipart
-        if (mediaType.contains('x-www-form-urlencoded') ||
-            mediaType.contains('multipart') ||
-            mediaType.contains('form')) {
+        if (mediaType.contains('x-www-form-urlencoded') || mediaType.contains('multipart') || mediaType.contains('form')) {
           final fields = <MapEntry<String, String>>[];
           if (exampleValue is Map) {
             exampleValue.forEach((k, v) {
@@ -134,9 +128,7 @@ class RequestBody {
         // text/plain and other text/*
         if (mediaType.startsWith('text/') && !mediaType.contains('xml')) {
           if (exampleValue != null) {
-            examples[mediaType] = exampleValue is String
-                ? exampleValue
-                : exampleValue.toString();
+            examples[mediaType] = exampleValue is String ? exampleValue : exampleValue.toString();
           }
         }
       });
@@ -147,8 +139,7 @@ class RequestBody {
       // JSON fallback key
       if (!examples.keys.any((k) => k.contains('json'))) {
         try {
-          examples['application/json'] =
-              const JsonEncoder.withIndent('  ').convert(objectExample);
+          examples['application/json'] = const JsonEncoder.withIndent('  ').convert(objectExample);
         } catch (_) {}
       }
       // XML fallback
@@ -220,12 +211,7 @@ class RequestBody {
         _writeXmlNode(buffer, name, item, indent);
       }
     } else {
-      final text = value
-          .toString()
-          .replaceAll('&', '&amp;')
-          .replaceAll('<', '&lt;')
-          .replaceAll('>', '&gt;')
-          .replaceAll('"', '&quot;');
+      final text = value.toString().replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
       buffer.writeln('$pad<$name>$text</$name>');
     }
   }
@@ -245,11 +231,7 @@ class RequestBody {
   }
 
   /// Merge allOf subschemas into one flat schema for example generation
-  static Map<String, dynamic> _flattenAllOf(
-    Map<String, dynamic> schema,
-    Map<String, dynamic>? document, {
-    int depth = 0,
-  }) {
+  static Map<String, dynamic> _flattenAllOf(Map<String, dynamic> schema, Map<String, dynamic>? document, {int depth = 0}) {
     if (depth > 8) return schema;
     if (schema['allOf'] is! List) return schema;
 
@@ -262,8 +244,7 @@ class RequestBody {
       if (item is! Map<String, dynamic>) continue;
       var sub = item;
       if (sub['\$ref'] is String && document != null) {
-        final resolved =
-            resolveJsonPointer(document, sub['\$ref'] as String);
+        final resolved = resolveJsonPointer(document, sub['\$ref'] as String);
         if (resolved is Map<String, dynamic>) sub = resolved;
       }
       sub = _flattenAllOf(sub, document, depth: depth + 1);
@@ -363,10 +344,7 @@ class RequestBody {
 dynamic resolveJsonPointer(Map<String, dynamic> document, String ref) {
   if (!ref.startsWith('#/')) return null;
   final pointer = Uri.decodeComponent(ref.substring(2));
-  final segments = pointer
-      .split('/')
-      .map((s) => s.replaceAll('~1', '/').replaceAll('~0', '~'))
-      .toList();
+  final segments = pointer.split('/').map((s) => s.replaceAll('~1', '/').replaceAll('~0', '~')).toList();
   dynamic current = document;
   for (final segment in segments) {
     if (current is Map<String, dynamic>) {

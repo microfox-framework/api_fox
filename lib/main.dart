@@ -1,6 +1,5 @@
 import 'package:api_fox/controller/openapi_controller.dart';
-import 'package:api_fox/page/api_page.dart';
-import 'package:api_fox/page/dashboard_page.dart';
+import 'package:api_fox/page/index_page.dart';
 import 'package:api_fox/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -33,13 +32,8 @@ class MyApp extends StatelessWidget {
       initialRoute: '/api',
       getPages: [
         GetPage(
-          name: '/dashboard',
-          page: () => Dashboard(),
-          transitionDuration: Duration.zero,
-        ),
-        GetPage(
           name: '/api',
-          page: () => ApiPage(),
+          page: () => IndexPage(),
           transitionDuration: Duration.zero,
         ),
       ],

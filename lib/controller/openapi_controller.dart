@@ -36,8 +36,8 @@ class OpenApiController extends GetxController {
   Map<String, dynamic>? openApiDoc;
 
   // Base URL / target server
-  final baseUrlController =
-      TextEditingController(text: 'http://127.0.0.1:9090');
+  // final baseUrlController = TextEditingController(text: 'http://127.0.0.1:9090');
+  final baseUrlController = TextEditingController(text: 'http://localhost:8080/docs');
   var servers = <String>[].obs;
   var selectedServer = ''.obs;
 
@@ -100,19 +100,14 @@ class OpenApiController extends GetxController {
 
   Future<void> pickUploadFile() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
-        type: FileType.any,
-        withData: true, // load bytes so we work on web & desktop
-      );
-      if (result == null || result.files.isEmpty) return;
-      final file = result.files.single;
+      final result = await FilePicker.pickFiles(type: FileType.any);
+      if (result.isEmpty) return;
+      final file = result.single;
       selectedFileName.value = file.name;
       selectedFilePath.value = file.path ?? '';
-      selectedFileBytes = file.bytes;
+      selectedFileBytes = await file.xFile.readAsBytes();
       // If bytes not provided (some platforms), try reading from path
-      if (selectedFileBytes == null &&
-          file.path != null &&
-          file.path!.isNotEmpty) {
+      if (selectedFileBytes == null && file.path != null && file.path!.isNotEmpty) {
         selectedFileBytes = await File(file.path!).readAsBytes();
       }
     } catch (e) {
@@ -196,20 +191,15 @@ class OpenApiController extends GetxController {
   }
 
   String _prettyXml(String input) {
-    var xml = input
-        .replaceAll(RegExp(r'>\s*<'), '>\n<')
-        .replaceAll(RegExp(r'\r\n?'), '\n');
+    var xml = input.replaceAll(RegExp(r'>\s*<'), '>\n<').replaceAll(RegExp(r'\r\n?'), '\n');
 
     final buffer = StringBuffer();
     var indent = 0;
-    final lines =
-        xml.split('\n').map((e) => e.trim()).where((e) => e.isNotEmpty);
+    final lines = xml.split('\n').map((e) => e.trim()).where((e) => e.isNotEmpty);
 
     for (final line in lines) {
       final isClosing = line.startsWith('</');
-      final isSelfClosing = line.endsWith('/>') ||
-          line.startsWith('<?') ||
-          line.startsWith('<!');
+      final isSelfClosing = line.endsWith('/>') || line.startsWith('<?') || line.startsWith('<!');
       final isOpening = line.startsWith('<') && !isClosing && !isSelfClosing;
       final isInline = isOpening && line.contains('</');
 
@@ -245,10 +235,7 @@ class OpenApiController extends GetxController {
 
     switch (bodyContentType.value) {
       case BodyContentType.json:
-        final jsonExample = rb.examples.entries
-            .where((e) => e.key.contains('json'))
-            .map((e) => e.value)
-            .firstOrNull;
+        final jsonExample = rb.examples.entries.where((e) => e.key.contains('json')).map((e) => e.value).firstOrNull;
         if (jsonExample != null && jsonExample.isNotEmpty) {
           _setReqBodyText(jsonExample, language: json);
         } else if (rb.objectExample != null) {
@@ -261,10 +248,7 @@ class OpenApiController extends GetxController {
         }
         break;
       case BodyContentType.xml:
-        final xmlExample = rb.examples.entries
-            .where((e) => e.key.contains('xml'))
-            .map((e) => e.value)
-            .firstOrNull;
+        final xmlExample = rb.examples.entries.where((e) => e.key.contains('xml')).map((e) => e.value).firstOrNull;
         if (xmlExample != null && xmlExample.isNotEmpty) {
           _setReqBodyText(xmlExample, language: xml);
         } else if (rb.objectExample != null) {
@@ -281,18 +265,10 @@ class OpenApiController extends GetxController {
         break;
       case BodyContentType.formUrlEncoded:
       case BodyContentType.multipartFormData:
-        final formEx = rb.formExamples.entries
-            .where((e) =>
-                e.key.contains('x-www-form-urlencoded') ||
-                e.key.contains('form') ||
-                e.key.contains('multipart'))
-            .map((e) => e.value)
-            .firstOrNull;
+        final formEx = rb.formExamples.entries.where((e) => e.key.contains('x-www-form-urlencoded') || e.key.contains('form') || e.key.contains('multipart')).map((e) => e.value).firstOrNull;
         List<MapEntry<String, String>>? fields = formEx;
         if ((fields == null || fields.isEmpty) && rb.objectExample != null) {
-          fields = rb.objectExample!.entries
-              .map((e) => MapEntry(e.key, e.value?.toString() ?? ''))
-              .toList();
+          fields = rb.objectExample!.entries.map((e) => MapEntry(e.key, e.value?.toString() ?? '')).toList();
         }
         for (final f in formFields) {
           f.dispose();
@@ -307,11 +283,7 @@ class OpenApiController extends GetxController {
         }
         break;
       case BodyContentType.textPlain:
-        final plainExample = rb.examples.entries
-            .where((e) =>
-                e.key.contains('text/plain') || e.key.contains('text/'))
-            .map((e) => e.value)
-            .firstOrNull;
+        final plainExample = rb.examples.entries.where((e) => e.key.contains('text/plain') || e.key.contains('text/')).map((e) => e.value).firstOrNull;
         if (plainExample != null && plainExample.isNotEmpty) {
           _setReqBodyText(plainExample, language: json);
         } else if (rb.objectExample != null) {
@@ -343,11 +315,7 @@ class OpenApiController extends GetxController {
           write(name, item, indent);
         }
       } else {
-        final text = (value ?? '')
-            .toString()
-            .replaceAll('&', '&amp;')
-            .replaceAll('<', '&lt;')
-            .replaceAll('>', '&gt;');
+        final text = (value ?? '').toString().replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
         buffer.writeln('$pad<$name>$text</$name>');
       }
     }
@@ -372,9 +340,7 @@ class OpenApiController extends GetxController {
     respBody.text = '';
 
     try {
-      var base = selectedServer.value.isNotEmpty
-          ? selectedServer.value.trim()
-          : baseUrlController.text.trim();
+      var base = selectedServer.value.isNotEmpty ? selectedServer.value.trim() : baseUrlController.text.trim();
       if (base.isEmpty) {
         base = 'http://127.0.0.1:9090';
       }
@@ -392,15 +358,13 @@ class OpenApiController extends GetxController {
         path = '/$path';
       }
 
-      for (final p in endpoint.parameters
-          .where((e) => e.location == ParameterLocation.path)) {
+      for (final p in endpoint.parameters.where((e) => e.location == ParameterLocation.path)) {
         final val = getParamController(p.name).text;
         path = path.replaceAll('{${p.name}}', Uri.encodeComponent(val));
       }
 
       final queryParams = <String, String>{};
-      for (final p in endpoint.parameters
-          .where((e) => e.location == ParameterLocation.query)) {
+      for (final p in endpoint.parameters.where((e) => e.location == ParameterLocation.query)) {
         final val = getParamController(p.name).text;
         if (val.isNotEmpty) queryParams[p.name] = val;
       }
@@ -418,8 +382,7 @@ class OpenApiController extends GetxController {
       }
 
       final headers = <String, String>{};
-      for (final p in endpoint.parameters
-          .where((e) => e.location == ParameterLocation.header)) {
+      for (final p in endpoint.parameters.where((e) => e.location == ParameterLocation.header)) {
         final val = getParamController(p.name).text;
         if (val.isNotEmpty) headers[p.name] = val;
       }
@@ -441,18 +404,14 @@ class OpenApiController extends GetxController {
             body = reqBody.text;
             break;
           case BodyContentType.formUrlEncoded:
-            headers['Content-Type'] =
-                BodyContentType.formUrlEncoded.mediaType;
+            headers['Content-Type'] = BodyContentType.formUrlEncoded.mediaType;
             final map = <String, String>{};
             for (final f in formFields) {
               if (f.key.isNotEmpty) {
                 map[f.key] = f.value;
               }
             }
-            body = map.entries
-                .map((e) =>
-                    '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}')
-                .join('&');
+            body = map.entries.map((e) => '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}').join('&');
             break;
           case BodyContentType.octetStream:
             headers['Content-Type'] = BodyContentType.octetStream.mediaType;
@@ -475,8 +434,7 @@ class OpenApiController extends GetxController {
       final stopwatch = Stopwatch()..start();
       late http.Response response;
 
-      if (endpoint.requestBody != null &&
-          bodyContentType.value == BodyContentType.multipartFormData) {
+      if (endpoint.requestBody != null && bodyContentType.value == BodyContentType.multipartFormData) {
         // MultipartRequest: do not set Content-Type manually (boundary is added)
         final request = http.MultipartRequest(
           endpoint.method.toUpperCase(),
@@ -490,11 +448,8 @@ class OpenApiController extends GetxController {
         }
         // Attach selected file if any (common field name: file / additionalMetadata)
         if (selectedFileBytes != null || selectedFilePath.value.isNotEmpty) {
-          final bytes = selectedFileBytes ??
-              await File(selectedFilePath.value).readAsBytes();
-          final filename = selectedFileName.value.isNotEmpty
-              ? selectedFileName.value
-              : 'file';
+          final bytes = selectedFileBytes ?? await File(selectedFilePath.value).readAsBytes();
+          final filename = selectedFileName.value.isNotEmpty ? selectedFileName.value : 'file';
           request.files.add(
             http.MultipartFile.fromBytes(
               'file',
@@ -547,8 +502,7 @@ class OpenApiController extends GetxController {
         respBody.language = json;
         try {
           final decoded = jsonDecode(response.body);
-          respBody.text =
-              const JsonEncoder.withIndent('  ').convert(decoded);
+          respBody.text = const JsonEncoder.withIndent('  ').convert(decoded);
         } catch (_) {
           respBody.text = response.body;
         }
@@ -584,7 +538,7 @@ class OpenApiController extends GetxController {
 
   void fetchSwaggerJson() async {
     final base = baseUrlController.text.trim();
-    final url = '$base/api/v3/openapi.json';
+    final url = '$base/openapi.json';
     try {
       final response = await http.get(Uri.parse(url));
       if (response.statusCode == 200) {
@@ -620,9 +574,7 @@ class OpenApiController extends GetxController {
                 url = '$baseOrigin$url';
               } else {
                 // relative path – append to base path
-                final basePath = fallbackUri.path.endsWith('/')
-                    ? fallbackUri.path
-                    : '${fallbackUri.path}/';
+                final basePath = fallbackUri.path.endsWith('/') ? fallbackUri.path : '${fallbackUri.path}/';
                 url = '$baseOrigin$basePath$url';
               }
             } else if (fallback.isNotEmpty) {

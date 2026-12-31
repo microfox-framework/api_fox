@@ -15,20 +15,21 @@ class ApiInfo {
     this.licence,
   );
 
-  factory ApiInfo.fromJson(Map<String, dynamic> json) {
+  factory ApiInfo.fromJson(Map<String, dynamic> map) {
+    var description = map['description']?.toString() ?? '';
+    var version = map['version']?.toString() ?? '';
+    var title = map['title']?.toString() ?? '';
+    var termsOfService = map['termsOfService']?.toString() ?? '';
+    var contact = Map<String,String>.from(map['contact'] ?? <String,String>{});
+    var license = Map<String,String>.from(map['license'] ?? <String,String>{}) ;
+
     return ApiInfo(
-      json['description']?.toString() ?? '',
-      json['version']?.toString() ?? '',
-      json['title']?.toString() ?? '',
-      json['termsOfService']?.toString() ?? '',
-      (json['contact'] as Map<String, dynamic>?)?.map(
-            (k, v) => MapEntry(k, v.toString()),
-          ) ??
-          {},
-      (json['license'] as Map<String, dynamic>?)?.map(
-            (k, v) => MapEntry(k, v.toString()),
-          ) ??
-          {},
+      description,
+      version,
+      title,
+      termsOfService,
+      contact,
+      license,
     );
   }
 }

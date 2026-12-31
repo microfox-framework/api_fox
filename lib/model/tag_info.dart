@@ -11,7 +11,7 @@ class TagInfo {
 
   factory TagInfo.fromMap(Map<String, dynamic> map) {
     var name = map['name'];
-    var description = map['description'];
+    var description = map['description'] ?? '';
     // var externalDocs = map['externalDocs'];
 
     return TagInfo(
