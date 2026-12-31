@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:get/get.dart';
 
-class InfoContent extends StatefulWidget {
-  const InfoContent({super.key});
+class InfoPage extends StatefulWidget {
+  const InfoPage({super.key});
 
   @override
-  State<InfoContent> createState() => _InfoContentState();
+  State<InfoPage> createState() => _InfoPageState();
 }
 
-class _InfoContentState extends State<InfoContent> {
+class _InfoPageState extends State<InfoPage> {
   final swaggerController = Get.find<OpenApiController>();
 
   @override

@@ -2,22 +2,21 @@ import 'package:api_fox/component/body.dart';
 import 'package:api_fox/component/method.dart';
 import 'package:api_fox/component/parameter_field.dart';
 import 'package:api_fox/controller/openapi_controller.dart';
-import 'package:api_fox/model/auth_type.dart';
 import 'package:api_fox/model/body_content_type.dart';
 import 'package:api_fox/model/endpoint.dart';
 import 'package:api_fox/model/parameter.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class ApiContent extends StatefulWidget {
-  const ApiContent({super.key});
+class ApiPage extends StatefulWidget {
+  const ApiPage({super.key});
 
   @override
-  State<ApiContent> createState() => _ApiContentState();
+  State<ApiPage> createState() => _ApiPageState();
 }
 
-class _ApiContentState extends State<ApiContent> {
-  final openApiController = Get.find<OpenApiController>();
+class _ApiPageState extends State<ApiPage> {
+  final _openApiController = Get.find<OpenApiController>();
 
   int _reqTabIndex = 0;
   int _respTabIndex = 0;
@@ -42,7 +41,7 @@ class _ApiContentState extends State<ApiContent> {
 
   @override
   Widget build(BuildContext context) {
-    var endpoint = openApiController.selectedEndpoint.value!;
+    var endpoint = _openApiController.selectedEndpoint.value!;
     ensureValidTab(endpoint);
     return SingleChildScrollView(
       child: Padding(
@@ -71,7 +70,7 @@ class _ApiContentState extends State<ApiContent> {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  openApiController.selectedTag.value?.description ?? '',
+                  _openApiController.selectedTag.value?.description ?? '',
                 ),
               ),
             ),
@@ -83,8 +82,6 @@ class _ApiContentState extends State<ApiContent> {
                 fontWeight: FontWeight.w500,
               ),
             ),
-            // Target server / Base URL
-            serverSelector(),
             Row(
               spacing: 8,
               children: [
@@ -119,7 +116,7 @@ class _ApiContentState extends State<ApiContent> {
                   height: 32,
                   child: ElevatedButton(
                     onPressed: () {
-                      openApiController.fillExampleValues(endpoint);
+                      _openApiController.fillExampleValues(endpoint);
                       setState(() {});
                     },
                     style: ElevatedButton.styleFrom(
@@ -135,7 +132,7 @@ class _ApiContentState extends State<ApiContent> {
                   height: 32,
                   child: Obx(
                     () => ElevatedButton(
-                      onPressed: openApiController.responseMeta.isSending.value ? null : () => openApiController.sendRequest(endpoint),
+                      onPressed: _openApiController.responseMeta.isSending.value ? null : () => _openApiController.sendRequest(endpoint),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Color.fromRGBO(99, 102, 241, 1),
                         shape: RoundedRectangleBorder(
@@ -147,7 +144,7 @@ class _ApiContentState extends State<ApiContent> {
                         children: [
                           Icon(Icons.send, size: 14, color: Colors.white),
                           Text(
-                            openApiController.responseMeta.isSending.value ? 'Sending...' : 'Send',
+                            _openApiController.responseMeta.isSending.value ? 'Sending...' : 'Send',
                             style: TextStyle(color: Colors.white),
                           ),
                         ],
@@ -178,7 +175,7 @@ class _ApiContentState extends State<ApiContent> {
                     .toList(),
               ),
             if (containBody(endpoint) && _reqTabIndex == 3) requestBodySection(),
-            if (containSecurity(endpoint) && _reqTabIndex == 4) authorizationSection(),
+
             Divider(color: Colors.white30),
             status(),
             responseTabs(endpoint),
@@ -190,110 +187,30 @@ class _ApiContentState extends State<ApiContent> {
     );
   }
 
-  Widget serverSelector() {
-    return Row(
-      spacing: 8,
-      children: [
-        Text('Server', style: TextStyle(fontSize: 12, color: Colors.grey)),
-        Expanded(
-          child: Obx(() {
-            if (openApiController.servers.isEmpty) {
-              return TextField(
-                controller: openApiController.baseUrlController,
-                style: TextStyle(fontFamily: 'IBMPlexMono', fontSize: 12),
-                decoration: _fieldDecoration().copyWith(
-                  hintText: 'http://IP:Port',
-                ),
-              );
-            }
-            return Container(
-              height: 34,
-              padding: EdgeInsets.symmetric(horizontal: 8),
-              decoration: BoxDecoration(
-                border: BoxBorder.all(color: Colors.white10),
-                color: Color.fromRGBO(34, 40, 40, 255),
-              ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  value: openApiController.selectedServer.value.isEmpty ? openApiController.servers.first : openApiController.selectedServer.value,
-                  isExpanded: true,
-                  dropdownColor: Color.fromRGBO(34, 40, 40, 255),
-                  style: TextStyle(
-                    fontFamily: 'IBMPlexMono',
-                    fontSize: 12,
-                    color: Colors.white,
-                  ),
-                  items: openApiController.servers
-                      .map(
-                        (s) => DropdownMenuItem(value: s, child: Text(s)),
-                      )
-                      .toList(),
-                  onChanged: (v) {
-                    if (v != null) {
-                      openApiController.selectedServer.value = v;
-                      openApiController.baseUrlController.text = v;
-                    }
-                  },
-                ),
-              ),
-            );
-          }),
-        ),
-        SizedBox(
-          height: 32,
-          child: ElevatedButton(
-            onPressed: () {
-              openApiController.baseUrlController.text = openApiController.selectedServer.value.isNotEmpty ? openApiController.selectedServer.value : openApiController.baseUrlController.text;
-              openApiController.fetchSwaggerJson();
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Color.fromRGBO(55, 57, 66, 1),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.zero,
-              ),
-            ),
-            child: Text('Load', style: TextStyle(color: Colors.white)),
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget requestBodySection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8,
       children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
+        Row(
+          spacing: 4,
           children: [
             _contentTypeChip('JSON', BodyContentType.json),
             _contentTypeChip('XML', BodyContentType.xml),
-            _contentTypeChip(
-              'x-www-form-urlencoded',
-              BodyContentType.formUrlEncoded,
-            ),
+            _contentTypeChip('x-www-form-urlencoded', BodyContentType.formUrlEncoded),
             _contentTypeChip('text/plain', BodyContentType.textPlain),
-            _contentTypeChip(
-              'multipart/form-data',
-              BodyContentType.multipartFormData,
-            ),
-            _contentTypeChip(
-              'octet-stream',
-              BodyContentType.octetStream,
-            ),
+            _contentTypeChip('multipart/form-data', BodyContentType.multipartFormData),
+            _contentTypeChip('octet-stream', BodyContentType.octetStream),
+            Spacer(),
             Obx(() {
-              final t = openApiController.bodyContentType.value;
-              if (t == BodyContentType.formUrlEncoded ||
-                  t == BodyContentType.multipartFormData ||
-                  t == BodyContentType.octetStream) {
+              final t = _openApiController.bodyContentType.value;
+              if (t == BodyContentType.formUrlEncoded || t == BodyContentType.multipartFormData || t == BodyContentType.octetStream) {
                 return const SizedBox.shrink();
               }
               return SizedBox(
                 height: 28,
                 child: ElevatedButton(
-                  onPressed: () => openApiController.prettyFormatRequestBody(),
+                  onPressed: () => _openApiController.prettyFormatRequestBody(),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Color.fromRGBO(55, 57, 66, 1),
                     shape: RoundedRectangleBorder(
@@ -311,7 +228,7 @@ class _ApiContentState extends State<ApiContent> {
           ],
         ),
         Obx(() {
-          final t = openApiController.bodyContentType.value;
+          final t = _openApiController.bodyContentType.value;
           if (t == BodyContentType.formUrlEncoded) {
             return formUrlEncodedSection();
           } else if (t == BodyContentType.multipartFormData) {
@@ -327,7 +244,7 @@ class _ApiContentState extends State<ApiContent> {
             return fileUploadSection();
           } else {
             return Body(
-              controller: openApiController.reqBody,
+              controller: _openApiController.reqBody,
             );
           }
         }),
@@ -337,11 +254,11 @@ class _ApiContentState extends State<ApiContent> {
 
   Widget _contentTypeChip(String label, BodyContentType type) {
     return Obx(() {
-      final selected = openApiController.bodyContentType.value == type;
+      final selected = _openApiController.bodyContentType.value == type;
       return InkWell(
         mouseCursor: SystemMouseCursors.click,
         onTap: () {
-          openApiController.setBodyContentType(type);
+          _openApiController.setBodyContentType(type);
           setState(() {});
         },
         child: Container(
@@ -370,8 +287,8 @@ class _ApiContentState extends State<ApiContent> {
       return Column(
         spacing: 8,
         children: [
-          ...List.generate(openApiController.formFields.length, (index) {
-            final field = openApiController.formFields[index];
+          ...List.generate(_openApiController.formFields.length, (index) {
+            final field = _openApiController.formFields[index];
             return Container(
               padding: EdgeInsets.only(left: 16, right: 16, top: 8, bottom: 8),
               decoration: BoxDecoration(
@@ -405,7 +322,7 @@ class _ApiContentState extends State<ApiContent> {
                   IconButton(
                     icon: Icon(Icons.remove_circle_outline, size: 18, color: Colors.redAccent),
                     onPressed: () {
-                      openApiController.removeFormField(index);
+                      _openApiController.removeFormField(index);
                     },
                   ),
                 ],
@@ -417,7 +334,7 @@ class _ApiContentState extends State<ApiContent> {
             child: SizedBox(
               height: 28,
               child: ElevatedButton(
-                onPressed: () => openApiController.addFormField(),
+                onPressed: () => _openApiController.addFormField(),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Color.fromRGBO(55, 57, 66, 1),
                   shape: RoundedRectangleBorder(
@@ -438,7 +355,7 @@ class _ApiContentState extends State<ApiContent> {
 
   Widget fileUploadSection() {
     return Obx(() {
-      final name = openApiController.selectedFileName.value;
+      final name = _openApiController.selectedFileName.value;
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(12),
@@ -463,7 +380,7 @@ class _ApiContentState extends State<ApiContent> {
             SizedBox(
               height: 28,
               child: ElevatedButton(
-                onPressed: () => openApiController.pickUploadFile(),
+                onPressed: () => _openApiController.pickUploadFile(),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color.fromRGBO(55, 57, 66, 1),
                   shape: const RoundedRectangleBorder(
@@ -482,7 +399,7 @@ class _ApiContentState extends State<ApiContent> {
               SizedBox(
                 height: 28,
                 child: ElevatedButton(
-                  onPressed: () => openApiController.clearUploadFile(),
+                  onPressed: () => _openApiController.clearUploadFile(),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color.fromRGBO(80, 40, 40, 1),
                     shape: const RoundedRectangleBorder(
@@ -503,190 +420,6 @@ class _ApiContentState extends State<ApiContent> {
     });
   }
 
-  Widget authorizationSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 12,
-      children: [
-        Row(
-          spacing: 8,
-          children: [
-            Text('Type', style: TextStyle(fontSize: 12, color: Colors.grey)),
-            Container(
-              height: 34,
-              padding: EdgeInsets.symmetric(horizontal: 8),
-              decoration: BoxDecoration(
-                border: BoxBorder.all(color: Colors.white10),
-                color: Color.fromRGBO(34, 40, 40, 255),
-              ),
-              child: Obx(
-                () => DropdownButtonHideUnderline(
-                  child: DropdownButton<AuthType>(
-                    value: openApiController.auth.authType.value,
-                    dropdownColor: Color.fromRGBO(34, 40, 40, 255),
-                    style: TextStyle(
-                      fontFamily: 'cairo',
-                      fontSize: 13,
-                      color: Colors.white,
-                    ),
-                    items: AuthType.values
-                        .map(
-                          (t) => DropdownMenuItem(
-                            value: t,
-                            child: Text(t.label),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (v) {
-                      if (v != null) {
-                        openApiController.auth.authType.value = v;
-                      }
-                    },
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        Obx(() {
-          final auth = openApiController.auth;
-          switch (auth.authType.value) {
-            case AuthType.basic:
-              return Column(
-                spacing: 8,
-                children: [
-                  _authField('Username', auth.username),
-                  _authField('Password', auth.password, obscure: true),
-                ],
-              );
-            case AuthType.bearer:
-              return _authField('Token', auth.bearerToken);
-            case AuthType.apiKey:
-              return Column(
-                spacing: 8,
-                children: [
-                  _authField('Key', auth.apiKeyName),
-                  _authField('Value', auth.apiKeyValue),
-                  Row(
-                    spacing: 8,
-                    children: [
-                      Text('Add to', style: TextStyle(fontSize: 12, color: Colors.grey)),
-                      Obx(
-                        () => DropdownButton<String>(
-                          value: auth.apiKeyIn.value,
-                          dropdownColor: Color.fromRGBO(34, 40, 40, 255),
-                          style: TextStyle(
-                            fontFamily: 'cairo',
-                            fontSize: 13,
-                            color: Colors.white,
-                          ),
-                          items: const [
-                            DropdownMenuItem(value: 'header', child: Text('Header')),
-                            DropdownMenuItem(value: 'query', child: Text('Query Params')),
-                          ],
-                          onChanged: (v) {
-                            if (v != null) auth.apiKeyIn.value = v;
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              );
-            case AuthType.oauth2:
-              return Column(
-                spacing: 8,
-                children: [
-                  Row(
-                    spacing: 8,
-                    children: [
-                      Text('Grant Type', style: TextStyle(fontSize: 12, color: Colors.grey)),
-                      Obx(
-                        () => DropdownButton<String>(
-                          value: auth.grantType.value,
-                          dropdownColor: Color.fromRGBO(34, 40, 40, 255),
-                          style: TextStyle(
-                            fontFamily: 'cairo',
-                            fontSize: 13,
-                            color: Colors.white,
-                          ),
-                          items: const [
-                            DropdownMenuItem(
-                              value: 'client_credentials',
-                              child: Text('Client Credentials'),
-                            ),
-                            DropdownMenuItem(
-                              value: 'password',
-                              child: Text('Password'),
-                            ),
-                          ],
-                          onChanged: (v) {
-                            if (v != null) auth.grantType.value = v;
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  _authField('Token URL', auth.tokenUrl),
-                  _authField('Client ID', auth.clientId),
-                  _authField('Client Secret', auth.clientSecret, obscure: true),
-                  _authField('Scope', auth.scope),
-                  _authField('Access Token', auth.accessToken),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: SizedBox(
-                      height: 32,
-                      child: ElevatedButton(
-                        onPressed: () => openApiController.fetchOAuthToken(),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Color.fromRGBO(99, 102, 241, 1),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.zero,
-                          ),
-                        ),
-                        child: Text(
-                          'Get Token',
-                          style: TextStyle(color: Colors.white),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            case AuthType.none:
-              return Text(
-                'No authentication required.',
-                style: TextStyle(color: Colors.grey, fontSize: 12),
-              );
-          }
-        }),
-      ],
-    );
-  }
-
-  Widget _authField(String label, TextEditingController controller, {bool obscure = false}) {
-    return Row(
-      spacing: 12,
-      children: [
-        SizedBox(
-          width: 110,
-          child: Text(
-            label,
-            style: TextStyle(fontFamily: 'IBMPlexMono', fontSize: 12),
-          ),
-        ),
-        Expanded(
-          child: TextField(
-            controller: controller,
-            obscureText: obscure,
-            style: TextStyle(fontFamily: 'IBMPlexMono', fontSize: 12),
-            decoration: _fieldDecoration(),
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget responseBodySection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -697,7 +430,7 @@ class _ApiContentState extends State<ApiContent> {
           child: SizedBox(
             height: 28,
             child: ElevatedButton(
-              onPressed: () => openApiController.prettyFormatResponseBody(),
+              onPressed: () => _openApiController.prettyFormatResponseBody(),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Color.fromRGBO(55, 57, 66, 1),
                 shape: RoundedRectangleBorder(
@@ -712,14 +445,14 @@ class _ApiContentState extends State<ApiContent> {
             ),
           ),
         ),
-        Body(controller: openApiController.respBody),
+        Body(controller: _openApiController.respBody),
       ],
     );
   }
 
   Widget responseHeadersSection() {
     return Obx(() {
-      final headers = openApiController.responseMeta.headers;
+      final headers = _openApiController.responseMeta.headers;
       if (headers.isEmpty) {
         return Container(
           width: double.infinity,
@@ -738,8 +471,7 @@ class _ApiContentState extends State<ApiContent> {
           ),
         );
       }
-      final entries = headers.entries.toList()
-        ..sort((a, b) => a.key.toLowerCase().compareTo(b.key.toLowerCase()));
+      final entries = headers.entries.toList()..sort((a, b) => a.key.toLowerCase().compareTo(b.key.toLowerCase()));
       return Container(
         width: double.infinity,
         decoration: BoxDecoration(
@@ -750,18 +482,15 @@ class _ApiContentState extends State<ApiContent> {
           children: [
             for (final e in entries)
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: const BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(color: Colors.white10),
-                  ),
+                  border: Border(bottom: BorderSide(color: Colors.white10)),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SizedBox(
-                      width: 200,
+                      width: 300,
                       child: Text(
                         e.key,
                         style: const TextStyle(
@@ -793,7 +522,7 @@ class _ApiContentState extends State<ApiContent> {
   Widget status() {
     return Obx(
       () {
-        final meta = openApiController.responseMeta;
+        final meta = _openApiController.responseMeta;
         return Row(
           mainAxisAlignment: MainAxisAlignment.end,
           spacing: 4,
@@ -929,32 +658,6 @@ class _ApiContentState extends State<ApiContent> {
               ),
             ),
           ),
-        if (containSecurity(endpoint))
-          InkWell(
-            mouseCursor: SystemMouseCursors.click,
-            onTap: () => setState(() => _reqTabIndex = 4),
-            child: Container(
-              width: 130,
-              padding: EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: _reqTabIndex == 4 ? Colors.blue : Colors.white30,
-                    width: _reqTabIndex == 4 ? 3 : 1,
-                  ),
-                ),
-              ),
-              child: Center(
-                child: Text(
-                  'Authorization',
-                  style: TextStyle(
-                    fontFamily: 'cairo',
-                    color: _reqTabIndex == 4 ? Colors.white : Colors.white30,
-                  ),
-                ),
-              ),
-            ),
-          ),
       ],
     );
   }
@@ -1033,10 +736,6 @@ class _ApiContentState extends State<ApiContent> {
     );
   }
 
-  bool containSecurity(Endpoint ep) {
-    return true;
-  }
-
   bool containBody(Endpoint ep) {
     return ep.requestBody != null;
   }
@@ -1047,7 +746,6 @@ class _ApiContentState extends State<ApiContent> {
       if (containQueryParam(endpoint)) 1,
       if (containHeaderParam(endpoint)) 2,
       if (containBody(endpoint)) 3,
-      if (containSecurity(endpoint)) 4,
     ];
 
     if (availableTabs.isEmpty) {

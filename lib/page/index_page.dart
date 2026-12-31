@@ -1,7 +1,9 @@
 import 'package:api_fox/component/side_menu.dart';
 import 'package:api_fox/controller/openapi_controller.dart';
-import 'package:api_fox/page/content/api_content.dart';
-import 'package:api_fox/page/content/info_content.dart';
+import 'package:api_fox/page/content/api_page.dart';
+import 'package:api_fox/page/content/authentication_page.dart';
+import 'package:api_fox/page/content/info_page.dart';
+import 'package:api_fox/page/content/servers_page.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -13,7 +15,7 @@ class IndexPage extends StatefulWidget {
 }
 
 class _IndexPageState extends State<IndexPage> {
-  final swaggerController = Get.find<OpenApiController>();
+  final _openApiController = Get.find<OpenApiController>();
 
   @override
   void initState() {
@@ -30,9 +32,12 @@ class _IndexPageState extends State<IndexPage> {
           SideMenu(),
           Obx(
             () => Expanded(
-              child: swaggerController.selectedEndpoint.value == null
-                  ? InfoContent()
-                  : ApiContent(),
+              child: switch (_openApiController.pageIndex.value) {
+                -3 => InfoPage(),
+                -2 => ServersPage(),
+                -1 => AuthenticationPage(),
+                _ => ApiPage(),
+              },
             ),
           ),
         ],

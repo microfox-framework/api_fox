@@ -5,7 +5,6 @@ import 'dart:typed_data';
 
 import 'package:api_fox/model/api_info.dart';
 import 'package:api_fox/model/auth_config.dart';
-import 'package:api_fox/model/auth_type.dart';
 import 'package:api_fox/model/body_content_type.dart';
 import 'package:api_fox/model/endpoint.dart';
 import 'package:api_fox/model/form_field_item.dart';
@@ -13,6 +12,7 @@ import 'package:api_fox/model/parameter.dart';
 import 'package:api_fox/model/request_body.dart';
 import 'package:api_fox/model/response_meta.dart';
 import 'package:api_fox/model/tag_info.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_code_editor/flutter_code_editor.dart';
 import 'package:get/get.dart';
@@ -20,11 +20,12 @@ import 'package:highlight/highlight.dart';
 import 'package:highlight/languages/json.dart';
 import 'package:highlight/languages/xml.dart';
 import 'package:http/http.dart' as http;
-import 'package:file_picker/file_picker.dart';
 
 class OpenApiController extends GetxController {
   final reqBody = CodeController(language: json);
   final respBody = CodeController(language: json);
+
+  var pageIndex = RxInt(-3);
 
   var endpoints = <Endpoint>[].obs;
   var tags = <TagInfo>[].obs;
@@ -239,10 +240,7 @@ class OpenApiController extends GetxController {
         if (jsonExample != null && jsonExample.isNotEmpty) {
           _setReqBodyText(jsonExample, language: json);
         } else if (rb.objectExample != null) {
-          _setReqBodyText(
-            const JsonEncoder.withIndent('  ').convert(rb.objectExample),
-            language: json,
-          );
+          _setReqBodyText(const JsonEncoder.withIndent('  ').convert(rb.objectExample), language: json);
         } else {
           _setReqBodyText('{}', language: json);
         }
@@ -257,10 +255,7 @@ class OpenApiController extends GetxController {
             language: xml,
           );
         } else {
-          _setReqBodyText(
-            '<?xml version="1.0" encoding="UTF-8"?>\n<root/>',
-            language: xml,
-          );
+          _setReqBodyText('<?xml version="1.0" encoding="UTF-8"?>\n<root/>',language: xml);
         }
         break;
       case BodyContentType.formUrlEncoded:

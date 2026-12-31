@@ -16,8 +16,6 @@ class SideMenu extends StatefulWidget {
 class _SideMenuState extends State<SideMenu> {
   final openApiController = Get.find<OpenApiController>();
   bool onHover = false;
-  int hoverIndex = -1;
-  int selectedIndex = -1;
 
   @override
   Widget build(BuildContext context) {
@@ -77,14 +75,11 @@ class _SideMenuState extends State<SideMenu> {
                 selectedTileColor: Colors.white10,
                 dense: true,
                 enableFeedback: false,
-                onTap: () {
-                  setState(() => selectedIndex = -3);
-                  openApiController.selectedEndpoint.value = null;
-                },
+                onTap: () => openApiController.pageIndex.value = -3,
                 shape: Border(
                   left: isSelected(-3, null) ? BorderSide(color: Colors.white, width: 5) : BorderSide(),
                 ),
-                leading: Icon(LucideIcons.book, color: selectedIndex == -3 ? Colors.orange : Colors.white54, size: 20),
+                leading: Icon(LucideIcons.book, color: openApiController.pageIndex.value == -3 ? Colors.orange : Colors.white54, size: 20),
                 title: Text(
                   openApiController.apiInfo.value!.title,
                   style: TextStyle(
@@ -101,14 +96,11 @@ class _SideMenuState extends State<SideMenu> {
                 selectedTileColor: Colors.white10,
                 dense: true,
                 enableFeedback: false,
-                onTap: () {
-                  setState(() => selectedIndex = -2);
-                  openApiController.selectedEndpoint.value = null;
-                },
+                onTap: () => openApiController.pageIndex.value = -2,
                 shape: Border(
                   left: isSelected(-2, null) ? BorderSide(color: Colors.white, width: 5) : BorderSide(),
                 ),
-                leading: Icon(LucideIcons.server, color: selectedIndex == -2 ? Colors.orange : Colors.white54, size: 20),
+                leading: Icon(LucideIcons.server, color: openApiController.pageIndex.value == -2 ? Colors.orange : Colors.white54, size: 20),
                 title: Text(
                   'API Servers',
                   style: TextStyle(
@@ -125,14 +117,11 @@ class _SideMenuState extends State<SideMenu> {
                 selectedTileColor: Colors.white10,
                 dense: true,
                 enableFeedback: false,
-                onTap: () {
-                  setState(() => selectedIndex = -1);
-                  openApiController.selectedEndpoint.value = null;
-                },
+                onTap: () => openApiController.pageIndex.value = -1,
                 shape: Border(
                   left: isSelected(-1, null) ? BorderSide(color: Colors.white, width: 5) : BorderSide(),
                 ),
-                leading: Icon(LucideIcons.key, color: selectedIndex == -1 ? Colors.orange : Colors.white54, size: 20),
+                leading: Icon(LucideIcons.key, color: openApiController.pageIndex.value == -1 ? Colors.orange : Colors.white54, size: 20),
                 title: Text(
                   'Authentication',
                   style: TextStyle(
@@ -175,7 +164,7 @@ class _SideMenuState extends State<SideMenu> {
                             focusColor: Colors.white24,
                             selectedTileColor: Colors.white10,
                             onTap: () {
-                              setState(() => selectedIndex = index);
+                              openApiController.pageIndex.value = index;
                               openApiController.selectedEndpoint.value = ep;
                               openApiController.selectedTag.value = tag;
                               openApiController.fillExampleValues(ep);
@@ -218,10 +207,10 @@ class _SideMenuState extends State<SideMenu> {
   }
 
   bool isSelected(int index, TagInfo? tag) {
-    if (tag == null && selectedIndex == index) {
+    if (tag == null && openApiController.pageIndex.value == index) {
       return true;
     } else {
-      return selectedIndex == index && openApiController.selectedTag.value == tag;
+      return openApiController.pageIndex.value == index && openApiController.selectedTag.value == tag;
     }
   }
 }
