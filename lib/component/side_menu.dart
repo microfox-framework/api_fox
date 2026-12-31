@@ -20,7 +20,7 @@ class _SideMenuState extends State<SideMenu> {
   @override
   Widget build(BuildContext context) {
     return Drawer(
-      width: 340,
+      width: 360,
       shape: LinearBorder(),
       child: Obx(() {
         if (openApiController.endpoints.isEmpty) {
@@ -29,43 +29,37 @@ class _SideMenuState extends State<SideMenu> {
 
         return ListView(
           children: [
-            MouseRegion(
-              cursor: SystemMouseCursors.click,
-              child: GestureDetector(
-                onTap: () => Get.toNamed('/dashboard'),
-                child: DrawerHeader(
-                  child: Row(
-                    spacing: 8,
+            DrawerHeader(
+              child: Row(
+                spacing: 8,
+                children: [
+                  SizedBox(
+                    width: 80,
+                    height: 80,
+                    child: Image.asset('assets/images/microfox.png'),
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      SizedBox(
-                        width: 80,
-                        height: 80,
-                        child: Image.asset('assets/images/microfox.png'),
+                      Text(
+                        'ApiFox',
+                        style: TextStyle(
+                          fontSize: 44,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'Audiowide',
+                        ),
                       ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'ApiFox',
-                            style: TextStyle(
-                              fontSize: 40,
-                              fontWeight: FontWeight.bold,
-                              fontFamily: 'Audiowide',
-                            ),
-                          ),
-                          Text(
-                            'API Documentation',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontFamily: 'NotoSans',
-                            ),
-                          ),
-                        ],
+                      Text(
+                        'API Documentation',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'NotoSans',
+                        ),
                       ),
                     ],
                   ),
-                ),
+                ],
               ),
             ),
             ExcludeFocus(

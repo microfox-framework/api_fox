@@ -36,7 +36,7 @@ class _InfoPageState extends State<InfoPage> {
                 children: [
                   Text(
                     info.title,
-                    style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.w600),
                   ),
                   Text(
                     info.version,
