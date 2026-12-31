@@ -72,6 +72,54 @@ class _SideMenuState extends State<SideMenu> {
             ),
             ExcludeFocus(
               child: ListTile(
+                selected: isSelected(-3, null),
+                focusColor: Colors.white24,
+                selectedTileColor: Colors.white10,
+                dense: true,
+                enableFeedback: false,
+                onTap: () {
+                  setState(() => selectedIndex = -3);
+                  openApiController.selectedEndpoint.value = null;
+                },
+                shape: Border(
+                  left: isSelected(-3, null) ? BorderSide(color: Colors.white, width: 5) : BorderSide(),
+                ),
+                leading: Icon(LucideIcons.book, color: selectedIndex == -3 ? Colors.orange : Colors.white54, size: 20),
+                title: Text(
+                  openApiController.apiInfo.value!.title,
+                  style: TextStyle(
+                    color: isSelected(-3, null) ? Colors.white : Colors.grey,
+                    fontFamily: 'cairo',
+                  ),
+                ),
+              ),
+            ),
+            ExcludeFocus(
+              child: ListTile(
+                selected: isSelected(-2, null),
+                focusColor: Colors.white24,
+                selectedTileColor: Colors.white10,
+                dense: true,
+                enableFeedback: false,
+                onTap: () {
+                  setState(() => selectedIndex = -2);
+                  openApiController.selectedEndpoint.value = null;
+                },
+                shape: Border(
+                  left: isSelected(-2, null) ? BorderSide(color: Colors.white, width: 5) : BorderSide(),
+                ),
+                leading: Icon(LucideIcons.server, color: selectedIndex == -2 ? Colors.orange : Colors.white54, size: 20),
+                title: Text(
+                  'API Servers',
+                  style: TextStyle(
+                    color: isSelected(-2, null) ? Colors.white : Colors.grey,
+                    fontFamily: 'cairo',
+                  ),
+                ),
+              ),
+            ),
+            ExcludeFocus(
+              child: ListTile(
                 selected: isSelected(-1, null),
                 focusColor: Colors.white24,
                 selectedTileColor: Colors.white10,
@@ -84,9 +132,9 @@ class _SideMenuState extends State<SideMenu> {
                 shape: Border(
                   left: isSelected(-1, null) ? BorderSide(color: Colors.white, width: 5) : BorderSide(),
                 ),
-                leading: Icon(LucideIcons.book),
+                leading: Icon(LucideIcons.key, color: selectedIndex == -1 ? Colors.orange : Colors.white54, size: 20),
                 title: Text(
-                  openApiController.apiInfo.value!.title,
+                  'Authentication',
                   style: TextStyle(
                     color: isSelected(-1, null) ? Colors.white : Colors.grey,
                     fontFamily: 'cairo',

@@ -36,8 +36,8 @@ class OpenApiController extends GetxController {
   Map<String, dynamic>? openApiDoc;
 
   // Base URL / target server
-  // final baseUrlController = TextEditingController(text: 'http://127.0.0.1:9090');
-  final baseUrlController = TextEditingController(text: 'http://localhost:8080/docs');
+  final baseUrlController = TextEditingController(text: 'http://127.0.0.1:9090');
+  // final baseUrlController = TextEditingController(text: 'http://localhost:8080/docs');
   var servers = <String>[].obs;
   var selectedServer = ''.obs;
 
@@ -538,7 +538,7 @@ class OpenApiController extends GetxController {
 
   void fetchSwaggerJson() async {
     final base = baseUrlController.text.trim();
-    final url = '$base/openapi.json';
+    final url = '$base/api/v3/openapi.json';
     try {
       final response = await http.get(Uri.parse(url));
       if (response.statusCode == 200) {
