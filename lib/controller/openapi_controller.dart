@@ -5,12 +5,14 @@ import 'dart:typed_data';
 
 import 'package:api_fox/model/api_info.dart';
 import 'package:api_fox/model/auth_config.dart';
+import 'package:api_fox/model/auth_type.dart';
 import 'package:api_fox/model/body_content_type.dart';
 import 'package:api_fox/model/endpoint.dart';
 import 'package:api_fox/model/form_field_item.dart';
 import 'package:api_fox/model/parameter.dart';
 import 'package:api_fox/model/request_body.dart';
 import 'package:api_fox/model/response_meta.dart';
+import 'package:api_fox/model/security_scheme.dart';
 import 'package:api_fox/model/tag_info.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -56,6 +58,18 @@ class OpenApiController extends GetxController {
   // Auth
   final auth = AuthConfig();
 
+  /// Security schemes parsed from OpenAPI components.securitySchemes
+  final securitySchemes = <SecurityScheme>[].obs;
+
+  /// Scheme names selected globally / as default from OpenAPI security
+  final defaultSecurityNames = <String>[].obs;
+
+  /// Currently selected security scheme name (empty = custom / none from schemes)
+  final selectedSecuritySchemeName = ''.obs;
+
+  // Custom request headers (key-value), always available
+  final customHeaders = <FormFieldItem>[].obs;
+
   // Response meta
   final responseMeta = ResponseMeta();
 
@@ -73,12 +87,16 @@ class OpenApiController extends GetxController {
   void onInit() {
     super.onInit();
     formFields.add(FormFieldItem());
+    customHeaders.add(FormFieldItem());
   }
 
   @override
   void onClose() {
     for (var f in formFields) {
       f.dispose();
+    }
+    for (var h in customHeaders) {
+      h.dispose();
     }
     auth.dispose();
     baseUrlController.dispose();
@@ -97,6 +115,72 @@ class OpenApiController extends GetxController {
       formFields[index].dispose();
       formFields.removeAt(index);
     }
+  }
+
+  void addCustomHeader() {
+    customHeaders.add(FormFieldItem());
+  }
+
+  void removeCustomHeader(int index) {
+    if (customHeaders.length > 1) {
+      customHeaders[index].dispose();
+      customHeaders.removeAt(index);
+    } else if (customHeaders.length == 1) {
+      customHeaders[0].keyController.clear();
+      customHeaders[0].valueController.clear();
+    }
+  }
+
+  void addCustomServer(String url) {
+    final trimmed = url.trim();
+    if (trimmed.isEmpty) return;
+    if (!servers.contains(trimmed)) {
+      servers.add(trimmed);
+    }
+    selectedServer.value = trimmed;
+    baseUrlController.text = trimmed;
+  }
+
+  void removeServer(String url) {
+    if (servers.length <= 1) return;
+    servers.remove(url);
+    if (selectedServer.value == url) {
+      selectedServer.value = servers.first;
+      baseUrlController.text = servers.first;
+    }
+  }
+
+  /// Apply a parsed security scheme into the global AuthConfig fields.
+  void applySecurityScheme(SecurityScheme scheme) {
+    selectedSecuritySchemeName.value = scheme.name;
+    final type = scheme.toAuthType();
+    auth.authType.value = type;
+    switch (type) {
+      case AuthType.apiKey:
+        if (scheme.apiKeyName != null && scheme.apiKeyName!.isNotEmpty) {
+          auth.apiKeyName.text = scheme.apiKeyName!;
+        }
+        if (scheme.apiKeyIn != null && scheme.apiKeyIn!.isNotEmpty) {
+          auth.apiKeyIn.value = scheme.apiKeyIn!;
+        }
+        break;
+      case AuthType.oauth2:
+        if (scheme.tokenUrl != null && scheme.tokenUrl!.isNotEmpty) {
+          auth.tokenUrl.text = scheme.tokenUrl!;
+        }
+        if (scheme.scopes.isNotEmpty) {
+          auth.scope.text = scheme.scopes.join(' ');
+        }
+        break;
+      case AuthType.bearer:
+      case AuthType.basic:
+      case AuthType.none:
+        break;
+    }
+  }
+
+  void clearSecuritySchemeSelection() {
+    selectedSecuritySchemeName.value = '';
   }
 
   Future<void> pickUploadFile() async {
@@ -381,6 +465,12 @@ class OpenApiController extends GetxController {
         final val = getParamController(p.name).text;
         if (val.isNotEmpty) headers[p.name] = val;
       }
+      // Custom headers (user-added)
+      for (final h in customHeaders) {
+        if (h.key.trim().isNotEmpty) {
+          headers[h.key.trim()] = h.value;
+        }
+      }
       headers.addAll(auth.buildHeaders());
 
       Object? body;
@@ -541,10 +631,14 @@ class OpenApiController extends GetxController {
         openApiDoc = map;
         endpoints.clear();
         tags.clear();
+        securitySchemes.clear();
+        defaultSecurityNames.clear();
+        selectedSecuritySchemeName.value = '';
         extractEndpoints(map);
         extractTagInfo(map);
         extractApiInfo(map);
         extractServers(map, base);
+        extractSecuritySchemes(map);
       } else {
         throw Exception('Failed to load openapi: ${response.statusCode}');
       }
@@ -589,6 +683,50 @@ class OpenApiController extends GetxController {
     }
     selectedServer.value = servers.first;
     baseUrlController.text = servers.first;
+  }
+
+  void extractSecuritySchemes(Map<String, dynamic> map) {
+    securitySchemes.clear();
+    defaultSecurityNames.clear();
+
+    final components = map['components'];
+    if (components is Map && components['securitySchemes'] is Map) {
+      final schemes = components['securitySchemes'] as Map;
+      schemes.forEach((name, value) {
+        if (value is Map<String, dynamic>) {
+          securitySchemes.add(SecurityScheme.fromMap(name.toString(), value));
+        } else if (value is Map) {
+          securitySchemes.add(
+            SecurityScheme.fromMap(name.toString(), Map<String, dynamic>.from(value)),
+          );
+        }
+      });
+    }
+
+    // Global security requirement (first requirement object)
+    if (map['security'] is List) {
+      for (final req in map['security'] as List) {
+        if (req is Map) {
+          for (final key in req.keys) {
+            final name = key.toString();
+            if (!defaultSecurityNames.contains(name)) {
+              defaultSecurityNames.add(name);
+            }
+          }
+        }
+      }
+    }
+
+    // Apply first default scheme into AuthConfig if present
+    if (defaultSecurityNames.isNotEmpty) {
+      final match = securitySchemes.where((s) => s.name == defaultSecurityNames.first);
+      if (match.isNotEmpty) {
+        applySecurityScheme(match.first);
+      }
+    } else if (securitySchemes.isNotEmpty) {
+      // No global security, but schemes exist – leave as none, just expose schemes
+      selectedSecuritySchemeName.value = '';
+    }
   }
 
   void extractApiInfo(Map<String, dynamic> map) {

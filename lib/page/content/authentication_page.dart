@@ -1,6 +1,7 @@
 import 'package:api_fox/component/auth_field.dart';
 import 'package:api_fox/controller/openapi_controller.dart';
 import 'package:api_fox/model/auth_type.dart';
+import 'package:api_fox/model/security_scheme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -31,6 +32,45 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
                 fontWeight: FontWeight.bold,
               ),
             ),
+            Text(
+              'Schemes from the OpenAPI document are shown by default. You can also pick a custom auth type.',
+              style: TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+
+            // OpenAPI-defined schemes
+            Obx(() {
+              final schemes = _openApiController.securitySchemes;
+              if (schemes.isEmpty) {
+                return const SizedBox.shrink();
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 8,
+                children: [
+                  Text(
+                    'From OpenAPI',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white70,
+                    ),
+                  ),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: schemes.map((s) => _schemeChip(s)).toList(),
+                  ),
+                  if (_openApiController.defaultSecurityNames.isNotEmpty)
+                    Text(
+                      'Default security: ${_openApiController.defaultSecurityNames.join(', ')}',
+                      style: TextStyle(fontSize: 11, color: Colors.orangeAccent),
+                    ),
+                  Divider(color: Colors.white24),
+                ],
+              );
+            }),
+
+            // Auth type selector (always available for custom)
             Row(
               spacing: 8,
               children: [
@@ -39,7 +79,7 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
                   height: 34,
                   padding: EdgeInsets.symmetric(horizontal: 8),
                   decoration: BoxDecoration(
-                    border: BoxBorder.all(color: Colors.white10),
+                    border: Border.all(color: Colors.white10),
                     color: Color.fromRGBO(34, 40, 40, 255),
                   ),
                   child: Obx(
@@ -63,6 +103,8 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
                         onChanged: (v) {
                           if (v != null) {
                             _openApiController.auth.authType.value = v;
+                            // Switching type manually → treat as custom
+                            _openApiController.clearSecuritySchemeSelection();
                           }
                         },
                       ),
@@ -176,5 +218,32 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
         ),
       ),
     );
+  }
+
+  Widget _schemeChip(SecurityScheme scheme) {
+    return Obx(() {
+      final selected = _openApiController.selectedSecuritySchemeName.value == scheme.name;
+      final label = '${scheme.name} (${scheme.toAuthType().label})';
+      return InkWell(
+        onTap: () => _openApiController.applySecurityScheme(scheme),
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: selected ? Color.fromRGBO(99, 102, 241, 0.35) : Color.fromRGBO(34, 40, 40, 255),
+            border: Border.all(
+              color: selected ? Colors.indigoAccent : Colors.white24,
+            ),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontFamily: 'cairo',
+              color: selected ? Colors.white : Colors.white70,
+            ),
+          ),
+        ),
+      );
+    });
   }
 }

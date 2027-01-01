@@ -2,6 +2,7 @@ import 'package:api_fox/component/body.dart';
 import 'package:api_fox/component/method.dart';
 import 'package:api_fox/component/parameter_field.dart';
 import 'package:api_fox/controller/openapi_controller.dart';
+import 'package:api_fox/model/auth_type.dart';
 import 'package:api_fox/model/body_content_type.dart';
 import 'package:api_fox/model/endpoint.dart';
 import 'package:api_fox/model/parameter.dart';
@@ -155,7 +156,7 @@ class _ApiPageState extends State<ApiPage> {
               ],
             ),
             requestTabs(endpoint),
-            if (_reqTabIndex != 3 && _reqTabIndex != 4)
+            if (_reqTabIndex == 0 || _reqTabIndex == 1)
               Column(
                 spacing: 8,
                 children: endpoint.parameters
@@ -165,8 +166,6 @@ class _ApiPageState extends State<ApiPage> {
                           return item.location == ParameterLocation.path;
                         case 1:
                           return item.location == ParameterLocation.query;
-                        case 2:
-                          return item.location == ParameterLocation.header;
                         default:
                           return false;
                       }
@@ -174,7 +173,9 @@ class _ApiPageState extends State<ApiPage> {
                     .map((item) => ParameterField(parameter: item))
                     .toList(),
               ),
+            if (_reqTabIndex == 2) headersSection(endpoint),
             if (containBody(endpoint) && _reqTabIndex == 3) requestBodySection(),
+            if (_reqTabIndex == 4) authTabSection(endpoint),
 
             Divider(color: Colors.white30),
             status(),
@@ -552,114 +553,45 @@ class _ApiPageState extends State<ApiPage> {
     );
   }
 
+  Widget _reqTab(String label, int index, {double width = 130}) {
+    return InkWell(
+      mouseCursor: SystemMouseCursors.click,
+      onTap: () => setState(() => _reqTabIndex = index),
+      child: Container(
+        width: width,
+        padding: EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: _reqTabIndex == index ? Colors.blue : Colors.white30,
+              width: _reqTabIndex == index ? 3 : 1,
+            ),
+          ),
+        ),
+        child: Center(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'cairo',
+              color: _reqTabIndex == index ? Colors.white : Colors.white30,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget requestTabs(Endpoint endpoint) {
     return Row(
       spacing: 8,
       children: [
-        if (containPathParam(endpoint))
-          InkWell(
-            mouseCursor: SystemMouseCursors.click,
-            onTap: () => setState(() => _reqTabIndex = 0),
-            child: Container(
-              width: 130,
-              padding: EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: _reqTabIndex == 0 ? Colors.blue : Colors.white30,
-                    width: _reqTabIndex == 0 ? 3 : 1,
-                  ),
-                ),
-              ),
-              child: Center(
-                child: Text(
-                  'Path Parameters',
-                  style: TextStyle(
-                    fontFamily: 'cairo',
-                    color: _reqTabIndex == 0 ? Colors.white : Colors.white30,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        if (containQueryParam(endpoint))
-          InkWell(
-            mouseCursor: SystemMouseCursors.click,
-            onTap: () => setState(() => _reqTabIndex = 1),
-            child: Container(
-              width: 130,
-              padding: EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: _reqTabIndex == 1 ? Colors.blue : Colors.white30,
-                    width: _reqTabIndex == 1 ? 3 : 1,
-                  ),
-                ),
-              ),
-              child: Center(
-                child: Text(
-                  'Query Parameters',
-                  style: TextStyle(
-                    fontFamily: 'cairo',
-                    color: _reqTabIndex == 1 ? Colors.white : Colors.white30,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        if (containHeaderParam(endpoint))
-          InkWell(
-            mouseCursor: SystemMouseCursors.click,
-            onTap: () => setState(() => _reqTabIndex = 2),
-            child: Container(
-              width: 130,
-              padding: EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: _reqTabIndex == 2 ? Colors.blue : Colors.white30,
-                    width: _reqTabIndex == 2 ? 3 : 1,
-                  ),
-                ),
-              ),
-              child: Center(
-                child: Text(
-                  'Headers',
-                  style: TextStyle(
-                    fontFamily: 'cairo',
-                    color: _reqTabIndex == 2 ? Colors.white : Colors.white30,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        if (containBody(endpoint))
-          InkWell(
-            mouseCursor: SystemMouseCursors.click,
-            onTap: () => setState(() => _reqTabIndex = 3),
-            child: Container(
-              width: 130,
-              padding: EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: _reqTabIndex == 3 ? Colors.blue : Colors.white30,
-                    width: _reqTabIndex == 3 ? 3 : 1,
-                  ),
-                ),
-              ),
-              child: Center(
-                child: Text(
-                  'Request Body',
-                  style: TextStyle(
-                    fontFamily: 'cairo',
-                    color: _reqTabIndex == 3 ? Colors.white : Colors.white30,
-                  ),
-                ),
-              ),
-            ),
-          ),
+        if (containPathParam(endpoint)) _reqTab('Path Parameters', 0),
+        if (containQueryParam(endpoint)) _reqTab('Query Parameters', 1),
+        // Headers always available so users can add custom headers
+        _reqTab('Headers', 2),
+        if (containBody(endpoint)) _reqTab('Request Body', 3),
+        // Auth mechanism selection for this API
+        _reqTab('Auth', 4, width: 80),
       ],
     );
   }
@@ -746,16 +678,190 @@ class _ApiPageState extends State<ApiPage> {
     final availableTabs = <int>[
       if (containPathParam(endpoint)) 0,
       if (containQueryParam(endpoint)) 1,
-      if (containHeaderParam(endpoint)) 2,
+      2, // Headers always available
       if (containBody(endpoint)) 3,
+      4, // Auth always available
     ];
 
-    if (availableTabs.isEmpty) {
-      _reqTabIndex = 0;
-      return;
-    }
     if (!availableTabs.contains(_reqTabIndex)) {
       _reqTabIndex = availableTabs.first;
     }
+  }
+
+  Widget headersSection(Endpoint endpoint) {
+    final openApiHeaders = endpoint.parameters
+        .where((p) => p.location == ParameterLocation.header)
+        .toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
+      children: [
+        if (openApiHeaders.isNotEmpty) ...[
+          Text(
+            'From OpenAPI',
+            style: TextStyle(fontSize: 12, color: Colors.white54),
+          ),
+          ...openApiHeaders.map((item) => ParameterField(parameter: item)),
+        ],
+        Row(
+          children: [
+            Text(
+              'Custom Headers',
+              style: TextStyle(fontSize: 12, color: Colors.white54),
+            ),
+            Spacer(),
+            TextButton.icon(
+              onPressed: () => _openApiController.addCustomHeader(),
+              icon: Icon(Icons.add, size: 16, color: Colors.white70),
+              label: Text('Add', style: TextStyle(color: Colors.white70, fontSize: 12)),
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.symmetric(horizontal: 8),
+              ),
+            ),
+          ],
+        ),
+        Obx(() {
+          return Column(
+            spacing: 8,
+            children: List.generate(_openApiController.customHeaders.length, (index) {
+              final field = _openApiController.customHeaders[index];
+              return Container(
+                padding: EdgeInsets.only(left: 16, right: 16, top: 8, bottom: 8),
+                decoration: BoxDecoration(
+                  color: Color.fromRGBO(55, 57, 66, 1),
+                  border: Border.all(color: Colors.white24),
+                ),
+                child: Row(
+                  spacing: 12,
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: field.keyController,
+                        style: TextStyle(fontFamily: 'IBMPlexMono', fontSize: 12),
+                        decoration: _fieldDecoration().copyWith(hintText: 'Header name'),
+                      ),
+                    ),
+                    Expanded(
+                      flex: 2,
+                      child: TextField(
+                        controller: field.valueController,
+                        style: TextStyle(fontFamily: 'IBMPlexMono', fontSize: 12),
+                        decoration: _fieldDecoration().copyWith(hintText: 'Value'),
+                      ),
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.remove_circle_outline, size: 18, color: Colors.redAccent),
+                      onPressed: () => _openApiController.removeCustomHeader(index),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          );
+        }),
+      ],
+    );
+  }
+
+  Widget authTabSection(Endpoint endpoint) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
+      children: [
+        Text(
+          'Choose authentication for this request',
+          style: TextStyle(fontSize: 12, color: Colors.white54),
+        ),
+        if (endpoint.security)
+          Text(
+            'This operation declares security in the OpenAPI document.',
+            style: TextStyle(fontSize: 11, color: Colors.orangeAccent),
+          ),
+        Obx(() {
+          final schemes = _openApiController.securitySchemes;
+          if (schemes.isEmpty) {
+            return const SizedBox.shrink();
+          }
+          return Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: schemes.map((s) {
+              final selected =
+                  _openApiController.selectedSecuritySchemeName.value == s.name;
+              return InkWell(
+                onTap: () {
+                  _openApiController.applySecurityScheme(s);
+                  setState(() {});
+                },
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? Color.fromRGBO(99, 102, 241, 0.35)
+                        : Color.fromRGBO(34, 40, 40, 255),
+                    border: Border.all(
+                      color: selected ? Colors.indigoAccent : Colors.white24,
+                    ),
+                  ),
+                  child: Text(
+                    '${s.name} (${s.toAuthType().label})',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontFamily: 'cairo',
+                      color: selected ? Colors.white : Colors.white70,
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          );
+        }),
+        Row(
+          spacing: 8,
+          children: [
+            Text('Type', style: TextStyle(fontSize: 12, color: Colors.grey)),
+            Container(
+              height: 34,
+              padding: EdgeInsets.symmetric(horizontal: 8),
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.white10),
+                color: Color.fromRGBO(34, 40, 40, 255),
+              ),
+              child: Obx(
+                () => DropdownButtonHideUnderline(
+                  child: DropdownButton<AuthType>(
+                    value: _openApiController.auth.authType.value,
+                    dropdownColor: Color.fromRGBO(34, 40, 40, 255),
+                    style: TextStyle(
+                      fontFamily: 'cairo',
+                      fontSize: 13,
+                      color: Colors.white,
+                    ),
+                    items: AuthType.values
+                        .map(
+                          (t) => DropdownMenuItem(
+                            value: t,
+                            child: Text(t.label),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (v) {
+                      if (v != null) {
+                        _openApiController.auth.authType.value = v;
+                        _openApiController.clearSecuritySchemeSelection();
+                      }
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        Text(
+          'Credentials are managed on the Authentication page. Changes here apply to the shared auth config used for all requests.',
+          style: TextStyle(fontSize: 11, color: Colors.white38),
+        ),
+      ],
+    );
   }
 }
