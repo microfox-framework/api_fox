@@ -689,9 +689,7 @@ class _ApiPageState extends State<ApiPage> {
   }
 
   Widget headersSection(Endpoint endpoint) {
-    final openApiHeaders = endpoint.parameters
-        .where((p) => p.location == ParameterLocation.header)
-        .toList();
+    final openApiHeaders = endpoint.parameters.where((p) => p.location == ParameterLocation.header).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 12,
@@ -769,7 +767,7 @@ class _ApiPageState extends State<ApiPage> {
       spacing: 12,
       children: [
         Text(
-          'Choose authentication for this request',
+          'Enable one or more auth mechanisms for requests (e.g. Bearer + API Key).',
           style: TextStyle(fontSize: 12, color: Colors.white54),
         ),
         if (endpoint.security)
@@ -782,85 +780,90 @@ class _ApiPageState extends State<ApiPage> {
           if (schemes.isEmpty) {
             return const SizedBox.shrink();
           }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              Text('From OpenAPI', style: TextStyle(fontSize: 12, color: Colors.white54)),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: schemes.map((s) {
+                  final selected = _openApiController.selectedSecuritySchemeNames.contains(s.name);
+                  return FilterChip(
+                    label: Text(
+                      '${s.name} (${s.toAuthType().label})',
+                      style: TextStyle(fontSize: 12, fontFamily: 'cairo'),
+                    ),
+                    selected: selected,
+                    selectedColor: Color.fromRGBO(99, 102, 241, 0.45),
+                    checkmarkColor: Colors.white,
+                    backgroundColor: Color.fromRGBO(34, 40, 40, 255),
+                    labelStyle: TextStyle(color: selected ? Colors.white : Colors.white70),
+                    side: BorderSide(color: selected ? Colors.indigoAccent : Colors.white24),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+                    onSelected: (_) => _openApiController.toggleSecurityScheme(s),
+                  );
+                }).toList(),
+              ),
+            ],
+          );
+        }),
+        Text('Mechanisms', style: TextStyle(fontSize: 12, color: Colors.white54)),
+        Obx(() {
+          final enabled = _openApiController.auth.enabledTypes;
           return Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: schemes.map((s) {
-              final selected =
-                  _openApiController.selectedSecuritySchemeName.value == s.name;
-              return InkWell(
-                onTap: () {
-                  _openApiController.applySecurityScheme(s);
-                  setState(() {});
-                },
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? Color.fromRGBO(99, 102, 241, 0.35)
-                        : Color.fromRGBO(34, 40, 40, 255),
-                    border: Border.all(
-                      color: selected ? Colors.indigoAccent : Colors.white24,
-                    ),
-                  ),
-                  child: Text(
-                    '${s.name} (${s.toAuthType().label})',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontFamily: 'cairo',
-                      color: selected ? Colors.white : Colors.white70,
-                    ),
-                  ),
+            children: [
+              for (final t in [
+                AuthType.basic,
+                AuthType.bearer,
+                AuthType.apiKey,
+                AuthType.oauth2,
+              ])
+                FilterChip(
+                  label: Text(t.label, style: TextStyle(fontSize: 12)),
+                  selected: enabled.contains(t),
+                  selectedColor: Color.fromRGBO(99, 102, 241, 0.45),
+                  checkmarkColor: Colors.white,
+                  backgroundColor: Color.fromRGBO(34, 40, 40, 255),
+                  labelStyle: TextStyle(color: enabled.contains(t) ? Colors.white : Colors.white70),
+                  side: BorderSide(color: enabled.contains(t) ? Colors.indigoAccent : Colors.white24),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+                  onSelected: (_) => _openApiController.auth.toggle(t),
                 ),
-              );
-            }).toList(),
+              FilterChip(
+                label: Text('No Auth', style: TextStyle(fontSize: 12)),
+                selected: enabled.isEmpty,
+                selectedColor: Color.fromRGBO(80, 80, 80, 0.5),
+                backgroundColor: Color.fromRGBO(34, 40, 40, 255),
+                labelStyle: TextStyle(color: enabled.isEmpty ? Colors.white : Colors.white70),
+                side: BorderSide(color: enabled.isEmpty ? Colors.white54 : Colors.white24),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+                onSelected: (_) {
+                  _openApiController.auth.enabledTypes.clear();
+                  _openApiController.auth.enabledTypes.refresh();
+                  _openApiController.clearSecuritySchemeSelection();
+                },
+              ),
+            ],
           );
         }),
-        Row(
-          spacing: 8,
-          children: [
-            Text('Type', style: TextStyle(fontSize: 12, color: Colors.grey)),
-            Container(
-              height: 34,
-              padding: EdgeInsets.symmetric(horizontal: 8),
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.white10),
-                color: Color.fromRGBO(34, 40, 40, 255),
-              ),
-              child: Obx(
-                () => DropdownButtonHideUnderline(
-                  child: DropdownButton<AuthType>(
-                    value: _openApiController.auth.authType.value,
-                    dropdownColor: Color.fromRGBO(34, 40, 40, 255),
-                    style: TextStyle(
-                      fontFamily: 'cairo',
-                      fontSize: 13,
-                      color: Colors.white,
-                    ),
-                    items: AuthType.values
-                        .map(
-                          (t) => DropdownMenuItem(
-                            value: t,
-                            child: Text(t.label),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (v) {
-                      if (v != null) {
-                        _openApiController.auth.authType.value = v;
-                        _openApiController.clearSecuritySchemeSelection();
-                      }
-                    },
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        Text(
-          'Credentials are managed on the Authentication page. Changes here apply to the shared auth config used for all requests.',
-          style: TextStyle(fontSize: 11, color: Colors.white38),
-        ),
+        Obx(() {
+          final enabled = _openApiController.auth.enabledTypes;
+          if (enabled.isEmpty) {
+            return Text(
+              'No authentication will be sent.',
+              style: TextStyle(fontSize: 11, color: Colors.white38),
+            );
+          }
+          final labels = enabled.map((t) => t.label).join(' + ');
+          return Text(
+            'Active: $labels. Credentials are set on the Authentication page.',
+            style: TextStyle(fontSize: 11, color: Colors.white38),
+          );
+        }),
       ],
     );
   }

@@ -5,7 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class AuthConfig {
-  final authType = AuthType.none.obs;
+  /// Multiple auth mechanisms can be active at once (e.g. Bearer + API Key).
+  final enabledTypes = <AuthType>{}.obs;
 
   // Basic
   final username = TextEditingController(text: 'admin');
@@ -27,36 +28,73 @@ class AuthConfig {
   final accessToken = TextEditingController(text: '');
   final grantType = 'client_credentials'.obs;
 
+  bool isEnabled(AuthType type) => enabledTypes.contains(type);
+
+  void enable(AuthType type) {
+    if (type == AuthType.none) {
+      enabledTypes.clear();
+      return;
+    }
+    enabledTypes.add(type);
+    enabledTypes.refresh();
+  }
+
+  void disable(AuthType type) {
+    enabledTypes.remove(type);
+    enabledTypes.refresh();
+  }
+
+  void toggle(AuthType type) {
+    if (type == AuthType.none) {
+      enabledTypes.clear();
+      enabledTypes.refresh();
+      return;
+    }
+    if (enabledTypes.contains(type)) {
+      enabledTypes.remove(type);
+    } else {
+      enabledTypes.add(type);
+    }
+    enabledTypes.refresh();
+  }
+
+  void setEnabled(Iterable<AuthType> types) {
+    enabledTypes
+      ..clear()
+      ..addAll(types.where((t) => t != AuthType.none));
+    enabledTypes.refresh();
+  }
+
+  /// True when no auth mechanism is active.
+  bool get isNone => enabledTypes.isEmpty;
+
   Map<String, String> buildHeaders() {
     final headers = <String, String>{};
-    switch (authType.value) {
-      case AuthType.basic:
-        final credentials = base64Encode(utf8.encode('${username.text}:${password.text}'));
-        headers['Authorization'] = 'Basic $credentials';
-        break;
-      case AuthType.bearer:
-        if (bearerToken.text.isNotEmpty) {
-          headers['Authorization'] = 'Bearer ${bearerToken.text}';
-        }
-        break;
-      case AuthType.apiKey:
-        if (apiKeyIn.value == 'header' && apiKeyName.text.isNotEmpty) {
-          headers[apiKeyName.text] = apiKeyValue.text;
-        }
-        break;
-      case AuthType.oauth2:
-        if (accessToken.text.isNotEmpty) {
-          headers['Authorization'] = 'Bearer ${accessToken.text}';
-        }
-        break;
-      case AuthType.none:
-        break;
+
+    // API Key in header (can combine with anything)
+    if (isEnabled(AuthType.apiKey) &&
+        apiKeyIn.value == 'header' &&
+        apiKeyName.text.isNotEmpty) {
+      headers[apiKeyName.text] = apiKeyValue.text;
     }
+
+    // Authorization: prefer oauth2 > bearer > basic if several are enabled
+    if (isEnabled(AuthType.oauth2) && accessToken.text.isNotEmpty) {
+      headers['Authorization'] = 'Bearer ${accessToken.text}';
+    } else if (isEnabled(AuthType.bearer) && bearerToken.text.isNotEmpty) {
+      headers['Authorization'] = 'Bearer ${bearerToken.text}';
+    } else if (isEnabled(AuthType.basic)) {
+      final credentials = base64Encode(utf8.encode('${username.text}:${password.text}'));
+      headers['Authorization'] = 'Basic $credentials';
+    }
+
     return headers;
   }
 
   Map<String, String> buildQueryParams() {
-    if (authType.value == AuthType.apiKey && apiKeyIn.value == 'query' && apiKeyName.text.isNotEmpty) {
+    if (isEnabled(AuthType.apiKey) &&
+        apiKeyIn.value == 'query' &&
+        apiKeyName.text.isNotEmpty) {
       return {apiKeyName.text: apiKeyValue.text};
     }
     return {};

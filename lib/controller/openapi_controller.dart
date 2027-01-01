@@ -64,8 +64,8 @@ class OpenApiController extends GetxController {
   /// Scheme names selected globally / as default from OpenAPI security
   final defaultSecurityNames = <String>[].obs;
 
-  /// Currently selected security scheme name (empty = custom / none from schemes)
-  final selectedSecuritySchemeName = ''.obs;
+  /// Currently selected security scheme names (multi-select; empty = custom / none)
+  final selectedSecuritySchemeNames = <String>{}.obs;
 
   // Custom request headers (key-value), always available
   final customHeaders = <FormFieldItem>[].obs;
@@ -150,11 +150,51 @@ class OpenApiController extends GetxController {
     }
   }
 
-  /// Apply a parsed security scheme into the global AuthConfig fields.
-  void applySecurityScheme(SecurityScheme scheme) {
-    selectedSecuritySchemeName.value = scheme.name;
+  /// Toggle a parsed security scheme. Multiple schemes can be active together
+  /// (e.g. Bearer + API Key). Fields are filled from the scheme definition.
+  void toggleSecurityScheme(SecurityScheme scheme) {
+    final name = scheme.name;
+    if (selectedSecuritySchemeNames.contains(name)) {
+      selectedSecuritySchemeNames.remove(name);
+      // Disable corresponding auth type if no other selected scheme maps to it
+      final type = scheme.toAuthType();
+      final stillNeeded = securitySchemes.any(
+        (s) =>
+            selectedSecuritySchemeNames.contains(s.name) &&
+            s.toAuthType() == type,
+      );
+      if (!stillNeeded) {
+        auth.disable(type);
+      }
+    } else {
+      selectedSecuritySchemeNames.add(name);
+      _applySchemeFields(scheme);
+      final type = scheme.toAuthType();
+      if (type != AuthType.none) {
+        auth.enable(type);
+      }
+    }
+    selectedSecuritySchemeNames.refresh();
+  }
+
+  /// Apply scheme fields and enable its auth type (does not clear others).
+  void applySecurityScheme(SecurityScheme scheme, {bool exclusive = false}) {
+    if (exclusive) {
+      selectedSecuritySchemeNames
+        ..clear()
+        ..add(scheme.name);
+      auth.setEnabled([scheme.toAuthType()]);
+    } else {
+      selectedSecuritySchemeNames.add(scheme.name);
+      final type = scheme.toAuthType();
+      if (type != AuthType.none) auth.enable(type);
+    }
+    selectedSecuritySchemeNames.refresh();
+    _applySchemeFields(scheme);
+  }
+
+  void _applySchemeFields(SecurityScheme scheme) {
     final type = scheme.toAuthType();
-    auth.authType.value = type;
     switch (type) {
       case AuthType.apiKey:
         if (scheme.apiKeyName != null && scheme.apiKeyName!.isNotEmpty) {
@@ -180,7 +220,8 @@ class OpenApiController extends GetxController {
   }
 
   void clearSecuritySchemeSelection() {
-    selectedSecuritySchemeName.value = '';
+    selectedSecuritySchemeNames.clear();
+    selectedSecuritySchemeNames.refresh();
   }
 
   Future<void> pickUploadFile() async {
@@ -633,7 +674,8 @@ class OpenApiController extends GetxController {
         tags.clear();
         securitySchemes.clear();
         defaultSecurityNames.clear();
-        selectedSecuritySchemeName.value = '';
+        selectedSecuritySchemeNames.clear();
+        auth.enabledTypes.clear();
         extractEndpoints(map);
         extractTagInfo(map);
         extractApiInfo(map);
@@ -717,15 +759,15 @@ class OpenApiController extends GetxController {
       }
     }
 
-    // Apply first default scheme into AuthConfig if present
+    // Apply all schemes listed in the first global security requirement
+    // (OpenAPI AND semantics within one requirement object).
     if (defaultSecurityNames.isNotEmpty) {
-      final match = securitySchemes.where((s) => s.name == defaultSecurityNames.first);
-      if (match.isNotEmpty) {
-        applySecurityScheme(match.first);
+      for (final name in defaultSecurityNames) {
+        final match = securitySchemes.where((s) => s.name == name);
+        if (match.isNotEmpty) {
+          applySecurityScheme(match.first);
+        }
       }
-    } else if (securitySchemes.isNotEmpty) {
-      // No global security, but schemes exist – leave as none, just expose schemes
-      selectedSecuritySchemeName.value = '';
     }
   }
 
